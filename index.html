@@ -62,6 +62,11 @@ button:focus-visible{outline:3px solid #8bc3ff;outline-offset:2px}
 .day-results{margin-top:12px;padding:12px;background:#0c1728;border-radius:11px;border:1px solid var(--line)}
 footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 @media(max-width:650px){body{padding:10px}.stats{gap:6px}.stat{padding:10px 7px}.stat strong{font-size:22px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.card{padding:13px}.day{min-height:57px;font-size:10px}.day strong{font-size:14px}.actions button{flex:1}.brand{align-items:flex-start}.logo{width:42px;height:42px}.toolbar>*{min-width:100%!important}.score{width:66px;height:66px}}
+
+.audience-wrap{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.audience-option{display:flex;align-items:center;gap:7px;background:#0c1627;border:1px solid #354862;border-radius:10px;padding:8px 12px}.audience-option input{width:auto;margin:0}
+.verdict{border:1px solid var(--line);border-radius:14px;padding:16px;background:#14243a;margin-top:14px}.verdict.ready{border-color:var(--green)}.verdict.edit{border-color:var(--yellow)}.verdict strong{display:block;font-size:clamp(23px,5vw,30px);font-weight:800}.verdict p{margin:4px 0;color:var(--muted)}
+.signal-list{display:grid;gap:10px;margin:12px 0}.signal{display:grid;grid-template-columns:100px 1fr 58px;gap:8px;align-items:center}.signal-track{height:9px;background:#26364b;border-radius:20px;overflow:hidden}.signal-fill{height:100%;border-radius:20px}.signal-fill.pos{background:var(--green)}.signal-fill.risk{background:var(--red)}.signal-fill.neutral{background:var(--blue)}.signal-level{font-size:12px;color:var(--muted)}.changes{padding-right:22px}.changes li{margin:8px 0}.changes b{color:#ffd27a}
+@media(max-width:480px){.signal{grid-template-columns:85px 1fr 50px;gap:6px}}
 </style>
 </head>
 <body>
@@ -89,7 +94,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 </div>
 <label for="content">نص المنشور</label>
 <textarea id="content" placeholder="اكتب تغريدتك هنا..." required></textarea>
-<div class="counter"><span>عداد أحرف X (يشمل المسافات)</span><strong id="charCount">0 / 280</strong></div>
+<div style="margin:10px 0"><label>👥 الجمهور المستهدف</label>
+<div class="audience-wrap"><label class="audience-option"><input type="radio" name="audience" value="followers" checked> متابعيني</label><label class="audience-option"><input type="radio" name="audience" value="new"> ناس جدد</label></div>
+<button type="button" class="purple" id="exampleBtn">✨ جرّب بمثال</button></div>
+
+<div class="counter"><span>عداد X: الرابط 23 حرفًا، والإيموجي حرفان</span><strong id="charCount">0 / 280</strong></div>
 <div class="actions">
  <button type="button" class="secondary" id="threadBtn">🧵 قسّم لثريد</button>
  <button type="button" class="primary" id="analyzeBtn">🔎 افحص التغريدة</button>
@@ -169,8 +178,18 @@ function resetForm(){
  $('formTitle').textContent='✍️ إنشاء منشور جديد';$('saveBtn').textContent='حفظ المنشور';
  $('threadOutput').innerHTML='';$('analysisOutput').innerHTML='';updateCounter();
 }
+function weightedText(text){
+ const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('ar',{granularity:'grapheme'}):null;
+ const parts=seg?[...seg.segment(text)].map(x=>x.segment):[...text];
+ return parts.reduce((n,x)=>n+((/\p{Extended_Pictographic}/u.test(x)||/[\uFE0F\u200D]/u.test(x))?2:[...x].length),0);
+}
+function xCharacterCount(text){
+ const re=/https?:\/\/[^\s]+/giu;let total=0,last=0,m;
+ while((m=re.exec(text))!==null){total+=weightedText(text.slice(last,m.index))+23;last=m.index+m[0].length}
+ return total+weightedText(text.slice(last));
+}
 function updateCounter(){
- const n=[...$('content').value].length,el=$('charCount');
+ const n=xCharacterCount($('content').value),el=$('charCount');
  el.textContent=n+' / 280';el.classList.toggle('over',n>280);
 }
 $('content').addEventListener('input',updateCounter);
@@ -234,7 +253,7 @@ function splitThread(text,limit=270){
  for(const word of words){
   if([...word].length>limit){if(current){chunks.push(current);current=''}let part='';for(const ch of [...word]){if([...part].length>=limit){chunks.push(part);part=''}part+=ch}if(part)current=part;continue}
   const candidate=current?current+' '+word:word;
-  if([...candidate].length>limit){chunks.push(current);current=word}else current=candidate;
+  if(xCharacterCount(candidate)>limit){chunks.push(current);current=word}else current=candidate;
  }
  if(current)chunks.push(current);
  const total=chunks.length;
@@ -250,39 +269,63 @@ $('publishXBtn').addEventListener('click',()=>{
  const text=$('content').value.trim();if(!text){alert('اكتب نص التغريدة أولًا.');return}
  window.open('https://x.com/intent/post?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
 });
-function analyzeTweet(text){
- const t=text.trim(),lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean),first=lines[0]||'',notesGood=[],notesBad=[];
- let score=60;
- if(!t){return{score:0,good:[],bad:['اكتب نص التغريدة أولًا.']}}
- const hookQuestion=/[؟?]/.test(first),hasNumber=/[0-9٠-٩]/.test(first),contrast=/(لكن|بينما|عكس|رغم|المشكلة|الحقيقة|بدلًا من|بدل)/.test(first),problem=/(لماذا|كيف|مشكلة|خطأ|تخسر|تتجاهل|انتبه|توقف)/.test(first);
- const short=[...first].length<=75;
- if(short&&(hookQuestion||hasNumber||contrast||problem)){score+=13;notesGood.push('افتتاحية قصيرة وبها عنصر جذب واضح (سؤال أو رقم أو تناقض أو مشكلة).')}
- else if(short){score+=3;notesBad.push('السطر الأول قصير، لكنه وصفي أو عادي؛ جرّب سؤالًا أو رقمًا أو تناقضًا أو مشكلة تفتح فضول القارئ.')}
- else{score-=8;notesBad.push('السطر الأول طويل؛ اختصره واجعل الفكرة الأقوى في البداية.')}
- const save=/احفظ التغريدة|احفظها|احفظ هذا|بوكمارك|bookmark|save this/i.test(t);
- if(save){score-=12;notesBad.push('تتضمن طلب حفظ صريحًا. في كود خوارزمية X: وزن الحفظ = 0؛ لا تطلبه كهدف بحد ذاته.')}
- const engagement=/(اضغط\s*(على\s*)?لايك|حط\s*لايك|اعمل\s*لايك|لايك\s*إذا|رتويت\s*للفائدة|اعمل\s*ريتويت|سوي\s*ريتويت|أعد\s*النشر\s*للفائدة|شير\s*للفائدة)/i.test(t);
- if(engagement){score-=12;notesBad.push('يوجد استجداء تفاعل مباشر (لايك/ريتويت). احذف الطلب وقدّم سببًا حقيقيًا للتفاعل بدلًا منه.')}
- const ending=lines[lines.length-1]||'',question=/[؟?]\s*$/.test(ending);
- if(question&&ending.length>8&&!/^(هل توافق|ما رأيك)\s*[؟?]?$/.test(ending)){score+=12;notesGood.push('تنتهي بسؤال محدد يفتح باب النقاش. في كود خوارزمية X: الرد = 5 والاقتباس = 7 مقابل اللايك = 0.708.')}
- else if(question){score+=7;notesGood.push('تنتهي بسؤال؛ اجعله أكثر تحديدًا ليشجع إجابات ذات معنى.')}
- else{notesBad.push('لا يوجد سؤال نقاشي واضح في النهاية؛ أضف سؤالًا حقيقيًا مرتبطًا بالفكرة عند ملاءمته.')}
- const chars=[...t].length;
- if(chars>280){score-=10;notesBad.push('تتجاوز التغريدة 280 حرفًا. إذا لم يكن لديك اشتراك/حد أعلى، اختصرها أو قسّمها إلى ثريد.')}
- else{notesGood.push('ضمن حد 280 حرفًا القياسي.')}
- const hashtags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length;
- if(hashtags>2){score-=7;notesBad.push(`استخدمت ${hashtags} هاشتاقات؛ أكثر من اثنين قد يشتت الرسالة. اكتفِ بواحد أو اثنين عند الحاجة.`)}
- else if(hashtags>0)notesGood.push('عدد الهاشتاقات محدود.'); 
- const urls=(t.match(/https?:\/\/\S+/gi)||[]).length;
- if(urls>0){score-=Math.min(10,urls*5);notesBad.push(urls>1?'توجد روابط خارجية متعددة؛ قلّلها واحتفظ بالرابط الضروري فقط.':'يوجد رابط خارجي؛ تأكد أن الرابط ضروري وأن المحتوى يقدم قيمة مستقلة.')}
- if(chars>=80&&chars<=240){score+=5;notesGood.push('طول النص مناسب نسبيًا لعرض الفكرة دون إطالة.')}
- score=Math.max(0,Math.min(100,Math.round(score)));
- return{score,good:notesGood,bad:notesBad};
+
+function analyzeTweet(text,audience='followers'){
+ const t=text.trim(),lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean),first=lines[0]||'';
+ const good=[],bad=[],changes=[],signals=[];
+ if(!t)return{score:0,good:[],bad:['اكتب نص التغريدة أولًا.'],changes:[],signals:[],verdict:'edit',reason:'لا يوجد نص لفحصه.'};
+ const rx={q:/[؟?]/,num:/[0-9٠-٩]/,con:/(لكن|بينما|عكس|رغم|المشكلة|الحقيقة|بدلًا من|بدل)/i,
+ hook:/(?<!\p{L})(ليش|وش|كيف|محد|لا تسوي|الحقيقة|أغلب الناس|اغلب الناس|أكثر من|اكثر من|أول مرة|اول مرة|سر|السر)(?!\p{L})/iu,
+ info:/(اكتشف|لأول مرة|معلومة|السبب|السر|الحقيقة|جديد|نتيجة|دراسة)/i,
+ ask:/(وش رأيك|ما رأيك|برأيك|هل توافق|شاركنا|اكتب لنا|قل لنا)/i,
+ attack:/(غبي|أحمق|فاشل|جاهل|تافه|كلهم كذاب|أنت لا تفهم|ما تفهم)/i};
+ const q=rx.q.test(first),num=rx.num.test(first),con=rx.con.test(first),hook=rx.hook.test(first),info=rx.info.test(t),ask=rx.ask.test(t),attack=rx.attack.test(t);
+ const urls=(t.match(/https?:\/\/[^\s]+/giu)||[]).length,hashtags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length,count=xCharacterCount(t);
+ const hooks=[q,num,con,hook].filter(Boolean).length;let score=55;
+ if(xCharacterCount(first)<=90&&hooks>=2){score+=18;good.push('السطر الأول يجمع أكثر من عنصر جذب.')}
+ else if(hooks===1){score+=10;good.push('في الافتتاحية عنصر جذب واضح.')}
+ else{score-=8;bad.push('السطر الأول وصفي أو طويل؛ ابدأ بسؤال أو رقم أو تناقض أو فضول.')}
+ if(info){score+=7;good.push('يتضمن النص معلومة أو نتيجة جديدة.')}
+ const endQ=/[؟?]\s*$/.test(lines.at(-1)||'')&&lines.length>1&&[...(lines.at(-1)||'')].length>8&&!/^(هل توافق|ما رأيك|وش رأيك|ايش رأيك)\s*[؟?]?$/.test(lines.at(-1)||'');
+ if(endQ){score+=12;good.push('تنتهي بسؤال محدد يفتح باب النقاش. في كود خوارزمية X: الرد ×5 والاقتباس ×7 مقابل اللايك ×0.708.')}
+ else if(ask){score+=5;good.push('يوجد طلب نقاش، لكن اجعله سؤالًا محددًا مرتبطًا بفكرتك بدل سؤال عام.')}
+ if(attack){score-=18;bad.push('اللغة هجومية؛ انتقد الفكرة لا الأشخاص.')}
+ if(urls){score-=Math.min(12,urls*5);bad.push('يوجد رابط؛ اجعل النص مفيدًا حتى دون فتحه.')}
+ if(hashtags>2){score-=6;bad.push('قلّل الهاشتاقات إلى ما يخدم الموضوع.')}
+ if(count>280){score-=12;bad.push('تتجاوز التغريدة 280 وحدة محسوبة.')}else good.push('ضمن حد 280 وحدة محسوبة.')
+ if(!/[؟?]\s*$/.test(lines.at(-1)||'')&&!ask)bad.push('أضف سؤالًا ختاميًا محددًا إذا كان مناسبًا للفكرة.');
+ const pos=Math.min(1,.18+hooks*.13+(info?.13:0)+(ask?.16:0)),risk=Math.min(1,(attack?.55:0)+(urls?.12:0)+(hashtags>3?.08:0));
+ const defs=[['الرد',5,'pos',Math.min(1,pos+(q?.12:0)+(ask?.2:0))],['الاقتباس',7,'pos',Math.min(1,pos*.82+(con?.18:0)+(info?.12:0))],['المتابعة',4,'pos',Math.min(1,pos*.55+(info?.12:0))],['المشاركة',2.118,'pos',Math.min(1,pos*.78+(info?.12:0))],['اللايك',.708,'pos',Math.min(1,pos*.7)],['الحفظ',0,'neutral',Math.min(1,(info?.25:0)+(num?.12:0))],['غير مهتم',-61.8,'risk',Math.min(1,risk)],['الكتم',-58.8,'risk',Math.min(1,risk+(attack?.2:0))],['الحظر',-31.2,'risk',attack?.65:0],['البلاغ',-234,'risk',attack?.75:0]];
+ defs.forEach(([name,weight,type,v])=>signals.push({name,weight,type,v,level:v>=.68?'عالي':v>=.4?'متوسط':v>=.16?'منخفض':'لا شيء'}));
+ if(audience==='new'){
+  changes.push({p:1,part:'السطر الأول',tip:'اجعله مفهومًا وجاذبًا لشخص لا يعرفك؛ ابدأ بسؤال أو رقم أو تناقض.'});
+  if(/كما قلت|كالعادة|الموضوع السابق|تذكرون|مثل ما تعرفون|متابعيني/i.test(t))changes.push({p:2,part:'السياق الداخلي',tip:'اشرح الخلفية بجملة أو احذف الإشارة؛ القارئ الجديد لا يعرفها.'});
+  else if(!info)changes.push({p:2,part:'صلب التغريدة',tip:'أضف معلومة أو مثالًا مستقلًا يوضح الفكرة.'});
+ }else{
+  changes.push({p:1,part:'السطر الأول',tip:hooks?'وضّح الفائدة أو الوعد مع الحفاظ على عنصر الجذب.':'استبدل البداية الوصفية بسؤال أو رقم أو تناقض.'});
+  if(!ask&&!/[؟?]\s*$/.test(lines.at(-1)||''))changes.push({p:2,part:'السطر الأخير',tip:'اختم بسؤال محدد يفتح نقاشًا حقيقيًا.'});
+ }
+ if(attack)changes.push({p:1,part:'العبارة الهجومية',tip:'استبدل الهجوم على الأشخاص بنقد الفكرة أو السلوك.'});
+ if(urls)changes.push({p:2,part:'الرابط',tip:'قلّل الروابط وأضف خلاصة مفيدة داخل التغريدة.'});
+ if(count>280)changes.push({p:1,part:'النص كاملًا',tip:'اختصره حتى لا يتجاوز الحد.'});
+ if(changes.length<2)changes.push({p:3,part:'تفصيل الفكرة',tip:'أضف مثالًا ملموسًا أو رقمًا يدعم الفكرة.'});
+ changes.sort((a,b)=>a.p-b.p);score=Math.max(0,Math.min(100,Math.round(score)));
+ const ready=score>=72&&count<=280&&!attack;
+ return{score,good,bad,changes:changes.slice(0,3),signals,verdict:ready?'ready':'edit',reason:ready?'الافتتاحية واضحة والمخاطر النصية الظاهرة محدودة.':'هناك نقطة أو أكثر تستحق التحسين قبل النشر.'};
 }
-$('analyzeBtn').addEventListener('click',()=>{
- const r=analyzeTweet($('content').value),tone=r.score>=75?'good':r.score>=50?'mid':'bad',label=r.score>=75?'واعدة — جاهزة بعد المراجعة':r.score>=50?'متوسطة — تحتاج تحسينًا':'ضعيفة — أعد صياغتها';
- $('analysisOutput').innerHTML=`<div class="result"><div class="scoreline"><div class="score ${tone}">${r.score}</div><div><h3>نتيجة فاحص التغريدة / 100</h3><div class="meta">${label}</div></div></div>${r.good.length?'<h4 class="positive">✓ نقاط إيجابية</h4><ul>'+r.good.map(x=>`<li class="positive">${esc(x)}</li>`).join('')+'</ul>':''}${r.bad.length?'<h4 class="negative">! ملاحظات تحتاج انتباهًا</h4><ul>'+r.bad.map(x=>`<li class="negative">${esc(x)}</li>`).join('')+'</ul>':''}<p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث ديسمبر 2026)، والدرجة تقديرية تساعدك قبل النشر ولا تضمن الانتشار.</p></div>`;
-});
+function renderAnalysis(r){
+ const rows=r.signals.map(s=>`<div class="signal"><b>${esc(s.name)} <small>(${s.weight>0?'+':''}${s.weight})</small></b><div class="signal-track"><div class="signal-fill ${s.type}" style="width:${Math.round(s.v*100)}%"></div></div><div class="signal-level">${s.level}</div></div>`).join('');
+ $('analysisOutput').innerHTML=`<div class="verdict ${r.verdict}"><strong>${r.verdict==='ready'?'✅ جاهزة للنشر':'✏️ عدّلها قبل النشر'}</strong><p>${esc(r.reason)}</p></div><div class="result"><div class="scoreline"><div class="score ${r.score>=72?'good':r.score>=50?'mid':'bad'}">${r.score}</div><div><h3>مؤشر جودة الصياغة / 100</h3><div class="meta">تقييم نصي تقديري، وليس قياسًا رسميًا من X.</div></div></div>
+ <h4>📊 لوحة الإشارات البصرية</h4><div class="meta">الشريط تقدير لمحفّز نصي محتمل، وليس احتمالًا مؤكدًا لحدوث التفاعل.</div><div class="signal-list">${rows}</div>
+ <h4>🛠️ وش تعدّل؟</h4><ol class="changes">${r.changes.map(c=>`<li><b>${esc(c.part)}:</b> ${esc(c.tip)}</li>`).join('')}</ol>
+ ${r.good.length?'<h4 class="positive">✓ نقاط إيجابية</h4><ul>'+r.good.map(x=>`<li class="positive">${esc(x)}</li>`).join('')+'</ul>':''}
+ ${r.bad.length?'<h4 class="negative">! ملاحظات</h4><ul>'+r.bad.map(x=>`<li class="negative">${esc(x)}</li>`).join('')+'</ul>':''}
+ <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث ديسمبر 2026)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
+}
+$('analyzeBtn').addEventListener('click',()=>{const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';renderAnalysis(analyzeTweet($('content').value,a));});
+$('exampleBtn').addEventListener('click',()=>{$('content').value='ليش بعض التغريدات تنتشر رغم أنها قصيرة؟\nالسر مو في طول النص؛ في فكرة واضحة تبدأ بتناقض، وتقدم معلومة جديدة، وتنتهي بسؤال يفتح نقاشًا حقيقيًا.\nوش أكثر افتتاحية تخليك توقف وتكمل القراءة؟';updateCounter();const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';renderAnalysis(analyzeTweet($('content').value,a));});
+$('content').addEventListener('input',()=>$('analysisOutput').innerHTML='');
+document.querySelectorAll('input[name="audience"]').forEach(el=>el.addEventListener('change',()=>{if($('analysisOutput').innerHTML)renderAnalysis(analyzeTweet($('content').value,el.value));}));
 function exportData(){
  const blob=new Blob([JSON.stringify(posts,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='halo-content-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
