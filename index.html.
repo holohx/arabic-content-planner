@@ -1,110 +1,452 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>مخطط المحتوى العربي</title>
 <style>
-* { box-sizing: border-box; }
-body {
-      margin: 0;
-        font-family: Arial, sans-serif;
-          background: #101827;
-            color: white;
-              padding: 20px;
+*{box-sizing:border-box}
+:root{
+--bg:#0b1120;--panel:#151f30;--panel2:#1c293d;
+--border:#2d3a50;--text:#f1f5f9;--muted:#9ba9bd;
+--blue:#388bfa;--green:#16a36a;--red:#e05252;
 }
-.container {
-      max-width: 700px;
-        margin: auto;
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;padding:20px;line-height:1.7}
+.container{max-width:1050px;margin:auto}
+header{padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:22px}
+header h1{font-size:27px;margin:0;color:var(--blue)}
+header p{color:var(--muted);margin:5px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat,.card{background:var(--panel);border:1px solid var(--border);
+border-radius:14px;padding:17px}
+.stat span{color:var(--muted);font-size:14px}
+.stat strong{display:block;font-size:27px;color:var(--blue);margin-top:5px}
+h2{font-size:19px;margin-top:0}
+input,select,textarea{
+width:100%;padding:13px;margin:7px 0 12px;
+background:#0e1728;border:1px solid #40516b;
+border-radius:9px;color:white;font-size:15px;
+font-family:inherit;outline:none
 }
-h1 { color: #38bdf8; }
-.card {
-      background: #1e293b;
-        padding: 20px;
-          border-radius: 14px;
-            margin-top: 20px;
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:110px}
+label{font-size:14px;color:#cbd5e1}
+button{
+border:0;border-radius:9px;padding:11px 17px;
+font-size:14px;font-weight:bold;cursor:pointer;
+margin:3px;font-family:inherit
 }
-input, textarea, select {
-      width: 100%;
-        padding: 13px;
-          margin: 10px 0;
-            border: 1px solid #475569;
-              border-radius: 8px;
-                background: #0f172a;
-                  color: white;
-                    font-size: 16px;
-}
-button {
-      background: #0284c7;
-        color: white;
-          border: none;
-            padding: 13px 20px;
-              border-radius: 8px;
-                font-size: 16px;
-                  cursor: pointer;
-}
-.post {
-      background: #334155;
-        padding: 15px;
-          border-radius: 10px;
-            margin-top: 12px;
+.primary{background:var(--blue);color:white}
+.success{background:var(--green);color:white}
+.danger{background:#632b35;color:#fff}
+.secondary{background:#29374c;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.toolbar input,.toolbar select{flex:1;min-width:130px}
+.post{background:var(--panel2);border:1px solid var(--border);
+border-radius:12px;padding:15px;margin:12px 0}
+.post h3{margin:0 0 5px;color:#75adff}
+.post p{white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;background:#263b58;padding:3px 10px;
+border-radius:20px;font-size:12px;margin:3px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:#0e1728;border:1px solid var(--border);
+border-radius:7px;padding:8px 2px;text-align:center;min-height:62px;font-size:12px}
+.day strong{display:block;font-size:15px}
+.day.has{border-color:var(--blue);background:#17304d}
+.day.today{outline:2px solid var(--green)}
+footer{text-align:center;color:var(--muted);margin:35px 0 10px;font-size:12px}
+@media(max-width:600px){
+body{padding:12px}
+.stats{grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{padding:10px 5px}
+.stat strong{font-size:21px}
+.stat span{font-size:11px}
+.grid{grid-template-columns:1fr}
+header h1{font-size:23px}
 }
 </style>
 </head>
 <body>
 <div class="container">
-<h1>مخطط المحتوى العربي</h1>
-<p>خطط منشوراتك ونظّم أفكارك بسهولة.</p>
+
+<header>
+<h1>✦ مخطط المحتوى العربي</h1>
+<p>خطط، نظّم، واكتب محتواك باحترافية في مكان واحد.</p>
+</header>
+
+<div class="stats">
+<div class="stat"><span>إجمالي المنشورات</span><strong id="total">0</strong></div>
+<div class="stat"><span>منشورات هذا الشهر</span><strong id="monthly">0</strong></div>
+<div class="stat"><span>منشورات منشورة</span><strong id="published">0</strong></div>
+</div>
 
 <div class="card">
-<h2>إضافة فكرة جديدة</h2>
+<h2 id="formTitle">✍️ إنشاء منشور جديد</h2>
 
-<input id="title" placeholder="عنوان المنشور">
+<form id="postForm">
+<input type="hidden" id="editId">
 
+<div class="grid">
+<div>
+<label>عنوان المنشور</label>
+<input id="title" placeholder="اكتب عنوان المنشور..." required>
+</div>
+<div>
+<label>منصة التواصل</label>
 <select id="platform">
-<option value="X">منصة X</option>
-<option value="Facebook">فيسبوك</option>
+<option value="X">X (تويتر)</option>
 <option value="Instagram">إنستغرام</option>
+<option value="Facebook">فيسبوك</option>
 <option value="TikTok">تيك توك</option>
 </select>
-
-<textarea id="content" rows="5"
-placeholder="اكتب محتوى المنشور هنا..."></textarea>
-
-<button onclick="addPost()">حفظ المنشور</button>
+</div>
 </div>
 
-<div class="card">
-<h2>منشوراتي</h2>
+<label>نص المنشور</label>
+<textarea id="content" placeholder="اكتب محتوى منشورك هنا..." required></textarea>
+
+<div class="grid">
+<div>
+<label>تاريخ النشر</label>
+<input type="date" id="date" required>
+</div>
+<div>
+<label>وقت النشر</label>
+<input type="time" id="time" value="20:00">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>حالة المنشور</label>
+<select id="status">
+<option value="planned">مخطط له</option>
+<option value="published">تم النشر</option>
+</select>
+</div>
+<div>
+<label>نوع المحتوى</label>
+<select id="category">
+<option>تغريدة</option>
+<option>موضوع / ثريد</option>
+<option>صورة</option>
+<option>فيديو</option>
+<option>قصة</option>
+<option>تعليمي</option>
+<option>تسويقي</option>
+</select>
+</div>
+</div>
+
+<div class="actions">
+<button type="submit" class="primary" id="saveBtn">حفظ المنشور</button>
+<button type="button" class="secondary" onclick="resetForm()">إلغاء</button>
+</div>
+</form>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h2>📅 تقويم المحتوى</h2>
+<div class="toolbar">
+<button class="secondary" onclick="changeMonth(-1)">السابق</button>
+<strong id="monthName" style="padding:8px"></strong>
+<button class="secondary" onclick="changeMonth(1)">التالي</button>
+</div>
+<div class="calendar" id="calendar"></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h2>📋 إدارة المنشورات</h2>
+<div class="toolbar">
+<input id="search" placeholder="ابحث عن منشور..." oninput="renderPosts()">
+<select id="filter" onchange="renderPosts()">
+<option value="all">كل المنصات</option>
+<option value="X">X</option>
+<option value="Instagram">إنستغرام</option>
+<option value="Facebook">فيسبوك</option>
+<option value="TikTok">تيك توك</option>
+</select>
+<select id="statusFilter" onchange="renderPosts()">
+<option value="all">كل الحالات</option>
+<option value="planned">مخطط له</option>
+<option value="published">تم النشر</option>
+</select>
+</div>
 <div id="posts"></div>
 </div>
+
+<div class="card" style="margin-top:18px">
+<h2>💾 النسخ الاحتياطي</h2>
+<p class="meta">احتفظ بنسخة من منشوراتك أو استعد بياناتك عند الحاجة.</p>
+<div class="actions">
+<button class="success" onclick="exportData()">تصدير البيانات</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">استيراد البيانات</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</div>
+
+<footer>
+مخطط المحتوى العربي © 2026
+<br>صُمم لتنظيم وإدارة محتواك الرقمي.
+</footer>
 </div>
 
 <script>
-function addPost() {
-     const title = document.getElementById('title').value;
-      const content = document.getElementById('content').value;
-       const platform = document.getElementById('platform').value;
+const KEY = "arabic_content_planner_v2";
+let posts = [];
+try {
+posts = JSON.parse(localStorage.getItem(KEY) || "[]");
+if (!Array.isArray(posts)) posts = [];
+} catch(e) { posts = []; }
 
-        if (!title || !content) {
-               alert('يرجى إدخال العنوان والمحتوى');
-                  return;
-        }
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
 
-         const post = document.createElement('div');
-          post.className = 'post';
-           post.innerHTML =
-            '<h3></h3><p></p><small></small>';
-             post.querySelector('h3').textContent = title;
-              post.querySelector('p').textContent = content;
-               post.querySelector('small').textContent = platform;
+const $ = id => document.getElementById(id);
 
-                document.getElementById('posts').appendChild(post);
-                 document.getElementById('title').value = '';
-                  document.getElementById('content').value = '';
+function saveData(){
+try{
+localStorage.setItem(KEY,JSON.stringify(posts));
+}catch(e){
+alert("تعذر الحفظ. قد تكون مساحة المتصفح ممتلئة.");
 }
+updateStats();
+renderPosts();
+renderCalendar();
+}
+
+function updateStats(){
+const now = new Date();
+$("total").textContent=posts.length;
+$("monthly").textContent=posts.filter(p=>{
+const d=new Date(p.date+"T00:00:00");
+return d.getMonth()===now.getMonth() &&
+d.getFullYear()===now.getFullYear();
+}).length;
+$("published").textContent=posts.filter(p=>p.status==="published").length;
+}
+
+function resetForm(){
+$("postForm").reset();
+$("editId").value="";
+$("time").value="20:00";
+$("formTitle").textContent="✍️ إنشاء منشور جديد";
+$("saveBtn").textContent="حفظ المنشور";
+}
+
+$("postForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const id=$("editId").value;
+const data={
+id:id || String(Date.now())+Math.random().toString(16).slice(2),
+title:$("title").value.trim(),
+content:$("content").value.trim(),
+platform:$("platform").value,
+date:$("date").value,
+time:$("time").value,
+status:$("status").value,
+category:$("category").value
+};
+
+if(!data.title || !data.content || !data.date){
+alert("يرجى إكمال البيانات المطلوبة.");
+return;
+}
+
+if(id){
+const index=posts.findIndex(p=>p.id===id);
+if(index!==-1) posts[index]=data;
+}else{
+posts.push(data);
+}
+
+saveData();
+resetForm();
+alert(id?"تم تحديث المنشور بنجاح":"تم حفظ المنشور بنجاح");
+});
+
+function editPost(id){
+const p=posts.find(x=>x.id===id);
+if(!p)return;
+
+$("editId").value=p.id;
+$("title").value=p.title;
+$("content").value=p.content;
+$("platform").value=p.platform;
+$("date").value=p.date;
+$("time").value=p.time;
+$("status").value=p.status;
+$("category").value=p.category;
+
+$("formTitle").textContent="✏️ تعديل المنشور";
+$("saveBtn").textContent="حفظ التعديلات";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deletePost(id){
+if(!confirm("هل تريد حذف هذا المنشور؟"))return;
+posts=posts.filter(p=>p.id!==id);
+saveData();
+}
+
+function copyPost(id){
+const p=posts.find(x=>x.id===id);
+if(!p)return;
+const text=p.title+"\n\n"+p.content;
+if(navigator.clipboard && window.isSecureContext){
+navigator.clipboard.writeText(text)
+.then(()=>alert("تم نسخ المنشور"))
+.catch(()=>fallbackCopy(text));
+}else{
+fallbackCopy(text);
+}
+}
+
+function fallbackCopy(text){
+const area=document.createElement("textarea");
+area.value=text;
+document.body.appendChild(area);
+area.select();
+try{
+document.execCommand("copy");
+alert("تم النسخ");
+}catch(e){
+alert("تعذر النسخ من المتصفح.");
+}
+area.remove();
+}
+
+function renderPosts(){
+const search=$("search").value.trim().toLowerCase();
+const platform=$("filter").value;
+const status=$("statusFilter").value;
+
+const filtered=posts.filter(p=>{
+return (platform==="all"||p.platform===platform) &&
+(status==="all"||p.status===status) &&
+(p.title+" "+p.content).toLowerCase().includes(search);
+}).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+
+const container=$("posts");
+
+if(!filtered.length){
+container.innerHTML='<div class="empty">لا توجد منشورات حالياً. ابدأ بإنشاء أول منشور لك ✨</div>';
+return;
+}
+
+container.innerHTML=filtered.map(p=>`
+<div class="post">
+<h3>${escapeHTML(p.title)}</h3>
+<div class="meta">
+<span class="tag">${escapeHTML(p.platform)}</span>
+<span class="tag">${escapeHTML(p.category)}</span>
+<span class="tag">${p.status==="published"?"تم النشر":"مخطط له"}</span>
+</div>
+<p>${escapeHTML(p.content)}</p>
+<div class="meta">📅 ${escapeHTML(p.date)} &nbsp; 🕒 ${escapeHTML(p.time)}</div>
+<div class="actions">
+<button class="primary" onclick="copyPost('${p.id}')">نسخ</button>
+<button class="secondary" onclick="editPost('${p.id}')">تعديل</button>
+<button class="success" onclick="toggleStatus('${p.id}')">${p.status==="published"?"إرجاع للتخطيط":"تحديد كمنشور"}</button>
+<button class="danger" onclick="deletePost('${p.id}')">حذف</button>
+</div>
+</div>
+`).join("");
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function toggleStatus(id){
+const p=posts.find(x=>x.id===id);
+if(!p)return;
+p.status=p.status==="published"?"planned":"published";
+saveData();
+}
+
+function changeMonth(amount){
+currentMonth+=amount;
+if(currentMonth>11){currentMonth=0;currentYear++;}
+if(currentMonth<0){currentMonth=11;currentYear--;}
+renderCalendar();
+}
+
+function renderCalendar(){
+const names=["يناير","فبراير","مارس","أبريل","مايو","يونيو",
+"يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+$("monthName").textContent=names[currentMonth]+" "+currentYear;
+
+const first=new Date(currentYear,currentMonth,1).getDay();
+const count=new Date(currentYear,currentMonth+1,0).getDate();
+const today=new Date();
+
+const days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+let html=days.map(d=>`<div class="day"><strong>${d.slice(0,2)}</strong></div>`).join("");
+
+for(let i=0;i<first;i++)html+='<div></div>';
+
+for(let d=1;d<=count;d++){
+const date=currentYear+"-"+String(currentMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const countPosts=posts.filter(p=>p.date===date).length;
+const isToday=d===today.getDate()&&currentMonth===today.getMonth()&&currentYear===today.getFullYear();
+html+=`<div class="day ${countPosts?"has":""} ${isToday?"today":""}">
+<strong>${d}</strong>${countPosts?"📝 "+countPosts:""}
+</div>`;
+}
+$("calendar").innerHTML=html;
+}
+
+function exportData(){
+const blob=new Blob([JSON.stringify(posts,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="arabic-content-backup.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importData(event){
+const file=event.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+
+reader.onload=function(){
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data))throw new Error();
+if(!confirm("سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل توافق؟"))return;
+
+if(!data.every(p=>p.id&&p.title&&p.content&&p.date&&p.platform))throw new Error();
+posts=data;
+saveData();
+alert("تم استيراد البيانات بنجاح");
+}catch(e){
+alert("الملف غير صالح أو لا يحتوي على بيانات مخطط المحتوى.");
+}
+event.target.value="";
+};
+reader.readAsText(file);
+}
+
+const now=new Date();
+$("date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+
+updateStats();
+renderPosts();
+renderCalendar();
 </script>
 </body>
 </html>
-        }
-}
