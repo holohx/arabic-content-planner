@@ -279,7 +279,7 @@ async function handleAuth(action) {
     let result;
     if (action==='signup') {
       if (password.length<6) { authMessage('كلمة المرور يجب أن تكون 6 أحرف على الأقل.','error'); return; }
-      result=await db.auth.signUp({email,password});
+      result=await db.auth.signUp({email,password,options:{emailRedirectTo:'https://holohx.github.io/arabic-content-planner/'}});
       if (result.error) throw result.error;
       authMessage(result.data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.','ok');
     } else if (action==='login') {
@@ -287,7 +287,7 @@ async function handleAuth(action) {
       if (result.error) throw result.error;
       authMessage('تم تسجيل الدخول بنجاح.','ok');
     } else {
-      result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+      result=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://holohx.github.io/arabic-content-planner/'});
       if (result.error) throw result.error;
       authMessage('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.','ok');
     }
