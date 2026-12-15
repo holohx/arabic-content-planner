@@ -67,6 +67,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 .verdict{border:1px solid var(--line);border-radius:14px;padding:16px;background:#14243a;margin-top:14px}.verdict.ready{border-color:var(--green)}.verdict.edit{border-color:var(--yellow)}.verdict strong{display:block;font-size:clamp(23px,5vw,30px);font-weight:800}.verdict p{margin:4px 0;color:var(--muted)}
 .signal-list{display:grid;gap:10px;margin:12px 0}.signal{display:grid;grid-template-columns:100px 1fr 58px;gap:8px;align-items:center}.signal-track{height:9px;background:#26364b;border-radius:20px;overflow:hidden}.signal-fill{height:100%;border-radius:20px}.signal-fill.pos{background:var(--green)}.signal-fill.risk{background:var(--red)}.signal-fill.neutral{background:var(--blue)}.signal-level{font-size:12px;color:var(--muted)}.changes{padding-right:22px}.changes li{margin:8px 0}.changes b{color:#ffd27a}
 @media(max-width:480px){.signal{grid-template-columns:85px 1fr 50px;gap:6px}}
+
+.auth-panel{background:linear-gradient(145deg,#111f33,#101a2a);border:1px solid #36516f;border-radius:17px;padding:17px;margin:18px 0;box-shadow:var(--shadow)}
+.auth-panel h2{margin:0 0 8px;font-size:19px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.auth-status{font-size:13px;color:var(--muted);margin:8px 0}.auth-status.error{color:#ff9298}.auth-status.ok{color:#75ddb4}
+.account-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.quota{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #36516f;background:#10233a;border-radius:30px;color:#b8d8ff;font-size:13px}
+.hidden-auth{display:none!important}
+@media(max-width:650px){.auth-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -82,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
  <div class="stat"><span>منشورات منشورة</span><strong id="published">0</strong></div>
 </div>
 <div id="backupNotice" class="notice">⚠️ لديك أكثر من 10 منشورات ولم تُنشئ نسخة احتياطية بعد. صدّر بياناتك الآن حتى لا تفقدها إذا حذفت بيانات المتصفح أو غيّرت الجهاز.</div>
-<div class="hint">🔒 بياناتك تُحفظ محليًا في هذا المتصفح فقط، ولا تُرفع إلى خادم. صدّر نسخة احتياطية بانتظام، خصوصًا قبل تغيير الجهاز أو تنظيف بيانات المتصفح.</div>
+<div class="hint" id="storageHint">🔒 سجّل الدخول لمزامنة منشوراتك بأمان عبر Supabase. المنشورات في حسابك لا يراها سواك.</div>
 
 <section class="card">
 <h2 id="formTitle">✍️ إنشاء منشور جديد</h2>
@@ -144,25 +153,156 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 
 <section class="card">
 <h2>💾 النسخ الاحتياطي</h2>
-<p class="meta">صدّر ملف JSON للاحتفاظ بنسخة من منشوراتك، أو استورد نسخة سابقة. الاستيراد يستبدل البيانات الحالية.</p>
+<p class="meta">صدّر ملف JSON للاحتفاظ بنسخة من منشوراتك، أو استورد نسخة سابقة. الاستيراد يستبدل بيانات الحساب الحالية.</p>
 <div class="actions"><button class="success" id="exportBtn">تصدير البيانات</button><button class="secondary" id="importBtn">استيراد البيانات</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 </section>
 <footer>خارج المألوف | Halo © 2026<br>أداة تنظيم وفحص محلية — نتائج الفاحص تقديرية وتعتمد على قواعد نصية وليست قياسًا رسميًا لخوارزمية X.</footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
 const KEY='halo_content_planner_v3', BACKUP_KEY='halo_last_backup_v1';
+
+// ضع بيانات مشروع Supabase هنا. استخدم publishable أو anon فقط، ولا تضع service_role.
+const SUPABASE_URL = 'https://kuuokwjdphgqwyurwgre.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Tx2WD7IlwFXycXvt2jE5fg_lgdOv7hA';
+const supabaseReady = !!(window.supabase && SUPABASE_URL.startsWith('https://') &&
+  !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE'));
+const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let currentUser = null, currentProfile = null, guestUsed = localStorage.getItem('halo_guest_analysis_v1') === '1';
+
+function authMessage(message, type='') {
+  const el = $('authMessage'); if (!el) return;
+  el.textContent = message; el.className = 'auth-status' + (type ? ' '+type : '');
+}
+function setQuota(profile) {
+  currentProfile = profile;
+  const el = $('quotaBadge'); if (!el) return;
+  if (!currentUser) { el.textContent = guestUsed ? 'انتهت تجربة الزائر' : 'متاح فحص تجريبي واحد'; return; }
+  if (profile?.plan === 'pro') el.textContent = '✨ Pro — فحوصات بلا حد';
+  else {
+    const left = Math.max(0, 5 - Number(profile?.checks_count || 0));
+    el.textContent = `باقي لك ${left} فحوصات هذا الشهر`;
+  }
+}
+async function loadProfile() {
+  if (!currentUser) { setQuota(null); return; }
+  const {data,error} = await db.from('profiles').select('plan,checks_count,month_started').eq('id',currentUser.id).single();
+  if (error) { authMessage('تعذر تحميل ملف الحساب: '+error.message,'error'); return; }
+  setQuota(data);
+}
+async function loadUserPosts() {
+  const {data,error} = await db.from('posts').select('*').order('post_date',{ascending:false});
+  if (error) throw error;
+  posts = (data || []).map(row => ({
+    id: row.id, title: row.title, content: row.content, platform: row.platform,
+    date: row.post_date, time: row.post_time, status: row.status, category: row.category
+  }));
+  // ترحيل بيانات المتصفح مرة واحدة لكل حساب، ولا نحذف المصدر قبل نجاح الإدخال.
+  const migrationKey = 'halo_migrated_v1_' + currentUser.id;
+  if (localStorage.getItem(migrationKey) !== '1') {
+    let legacy=[];
+    try { const v=JSON.parse(localStorage.getItem(KEY)||'[]'); legacy=Array.isArray(v)?v:[]; } catch(e) {}
+    if (legacy.length) {
+      const existing = new Set(posts.map(x=>String(x.id)));
+      const pending = legacy.filter(x=>!existing.has(String(x.id)));
+      if (pending.length) {
+        const rows=pending.map(p=>toPostRow(p));
+        const {error:moveError}=await db.from('posts').upsert(rows,{onConflict:'user_id,id'});
+        if (moveError) throw moveError;
+        posts.push(...pending);
+      }
+    }
+    localStorage.setItem(migrationKey,'1');
+  }
+  updateStats(); renderPosts(); renderCalendar(); updateBackupNotice();
+}
+function toPostRow(p) {
+  return {id:String(p.id),user_id:currentUser.id,title:p.title||'منشور بدون عنوان',
+    content:p.content,platform:p.platform||'X',post_date:p.date,post_time:p.time||'21:00',
+    status:p.status||'planned',category:p.category||'تغريدة'};
+}
+async function persist() {
+  if (currentUser) {
+    const rows=posts.map(toPostRow);
+    if (rows.length) {
+      const {error}=await db.from('posts').upsert(rows,{onConflict:'user_id,id'});
+      if (error) { alert('تعذر حفظ المنشورات في Supabase: '+error.message); return; }
+    }
+  } else {
+    try { localStorage.setItem(KEY,JSON.stringify(posts)); }
+    catch(e) { alert('تعذر الحفظ في المتصفح. صدّر نسخة احتياطية أو حرّر مساحة التخزين.'); }
+  }
+  updateStats(); renderPosts(); renderCalendar(); updateBackupNotice();
+}
+async function consumeAnalysis() {
+  if (!currentUser) {
+    if (guestUsed) {
+      alert('انتهت تجربة الزائر المجانية. أنشئ حسابًا لمتابعة فحص التغريدات.');
+      $('authPanel').scrollIntoView({behavior:'smooth',block:'center'}); return false;
+    }
+    guestUsed=true; localStorage.setItem('halo_guest_analysis_v1','1'); setQuota(null); return true;
+  }
+  const {data,error}=await db.rpc('consume_tweet_check');
+  if (error) { alert('تعذر تسجيل الفحص في قاعدة البيانات: '+error.message); return false; }
+  if (!data?.allowed) {
+    setQuota(data?.profile || currentProfile);
+    alert('وصلت إلى الحد المجاني (5 فحوصات هذا الشهر). يمكنك الترقية إلى Pro لإزالة الحد.');
+    return false;
+  }
+  if (data.profile) setQuota(data.profile);
+  return true;
+}
+async function handleAuth(action) {
+  if (!db) { authMessage('أضف رابط Supabase والمفتاح العام في أعلى الملف أولًا.','error'); return; }
+  const email=$('authEmail').value.trim(), password=$('authPassword').value;
+  if (!email) { authMessage('أدخل بريدك الإلكتروني.','error'); return; }
+  try {
+    let result;
+    if (action==='signup') {
+      if (password.length<6) { authMessage('كلمة المرور يجب أن تكون 6 أحرف على الأقل.','error'); return; }
+      result=await db.auth.signUp({email,password});
+      if (result.error) throw result.error;
+      authMessage(result.data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.','ok');
+    } else if (action==='login') {
+      result=await db.auth.signInWithPassword({email,password});
+      if (result.error) throw result.error;
+      authMessage('تم تسجيل الدخول بنجاح.','ok');
+    } else {
+      result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+      if (result.error) throw result.error;
+      authMessage('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.','ok');
+    }
+  } catch(e) { authMessage(e.message || 'حدث خطأ غير متوقع.','error'); }
+}
+async function applySession(session) {
+  currentUser=session?.user||null;
+  $('accountBar').classList.toggle('hidden-auth',!currentUser);
+  $('loginBtn').classList.toggle('hidden-auth',!!currentUser);
+  $('signupBtn').classList.toggle('hidden-auth',!!currentUser);
+  $('resetPasswordBtn').classList.toggle('hidden-auth',!!currentUser);
+  $('authPassword').classList.toggle('hidden-auth',!!currentUser);
+  $('authEmail').disabled=!!currentUser;
+  if (currentUser) {
+    $('accountEmail').textContent=currentUser.email||'حسابك';
+    $('storageHint').textContent='☁️ منشوراتك محفوظة في Supabase ومحمية بسياسات RLS؛ كل حساب يصل إلى منشوراته فقط.';
+    try { await loadUserPosts(); await loadProfile(); }
+    catch(e) { authMessage('تعذر تحميل بيانات حسابك: '+e.message,'error'); }
+  } else {
+    $('accountEmail').textContent='';
+    $('storageHint').textContent='🔒 سجّل الدخول لمزامنة منشوراتك بأمان عبر Supabase. المنشورات في حسابك لا يراها سواك.';
+    try { const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); posts=Array.isArray(saved)?saved:[]; } catch(e) { posts=[]; }
+    setQuota(null); updateStats(); renderPosts(); renderCalendar(); updateBackupNotice();
+  }
+}
+
 const $=id=>document.getElementById(id);
 let posts=[];
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');posts=Array.isArray(saved)?saved:[]}catch(e){posts=[]}
 let currentMonth=new Date().getMonth(),currentYear=new Date().getFullYear(),selectedDate=null;
 
-function persist(){
- try{localStorage.setItem(KEY,JSON.stringify(posts))}
- catch(e){alert('تعذر الحفظ في المتصفح. صدّر نسخة احتياطية أو حرّر مساحة التخزين.')}
- updateStats();renderPosts();renderCalendar();updateBackupNotice();
-}
+
 function updateStats(){
  const now=new Date();
  $('total').textContent=posts.length;
@@ -193,7 +333,7 @@ function updateCounter(){
  el.textContent=n+' / 280';el.classList.toggle('over',n>280);
 }
 $('content').addEventListener('input',updateCounter);
-$('postForm').addEventListener('submit',e=>{
+$('postForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const id=$('editId').value;
  const data={id:id||String(Date.now())+Math.random().toString(16).slice(2),title:$('title').value.trim()||'منشور بدون عنوان',content:$('content').value.trim(),platform:$('platform').value,date:$('date').value,time:$('time').value||'21:00',status:$('status').value,category:$('category').value};
@@ -206,7 +346,9 @@ function editPost(id){
  $('editId').value=p.id;$('title').value=p.title;$('content').value=p.content;$('platform').value=p.platform;$('date').value=p.date;$('time').value=p.time;$('status').value=p.status;$('category').value=p.category;
  $('formTitle').textContent='✏️ تعديل المنشور';$('saveBtn').textContent='حفظ التعديلات';updateCounter();$('threadOutput').innerHTML='';$('analysisOutput').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});
 }
-function deletePost(id){if(!confirm('هل تريد حذف هذا المنشور؟'))return;posts=posts.filter(p=>p.id!==id);persist()}
+async function deletePost(id){if(!confirm('هل تريد حذف هذا المنشور؟'))return;
+ if(currentUser){const {error}=await db.from('posts').delete().eq('id',id);if(error){alert('تعذر الحذف: '+error.message);return}}
+ posts=posts.filter(p=>p.id!==id);await persist()}
 function copyPost(id){
  const p=posts.find(x=>x.id===id);if(!p)return;
  copyText(p.content,'تم نسخ نص المنشور فقط');
@@ -215,7 +357,7 @@ async function copyText(text,success){
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}else{const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();if(!document.execCommand('copy'))throw Error();a.remove()}alert(success)}
  catch(e){alert('تعذر النسخ تلقائيًا. حدّد النص وانسخه يدويًا.')}
 }
-function toggleStatus(id){const p=posts.find(x=>x.id===id);if(!p)return;p.status=p.status==='published'?'planned':'published';persist()}
+async function toggleStatus(id){const p=posts.find(x=>x.id===id);if(!p)return;p.status=p.status==='published'?'planned':'published';await persist()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPosts(){
  const q=$('search').value.trim().toLowerCase(),pl=$('filter').value,st=$('statusFilter').value;
@@ -322,7 +464,7 @@ function renderAnalysis(r){
  ${r.bad.length?'<h4 class="negative">! ملاحظات</h4><ul>'+r.bad.map(x=>`<li class="negative">${esc(x)}</li>`).join('')+'</ul>':''}
  <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث ديسمبر 2026)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
 }
-$('analyzeBtn').addEventListener('click',()=>{const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';renderAnalysis(analyzeTweet($('content').value,a));});
+$('analyzeBtn').addEventListener('click',async()=>{if(!$('content').value.trim()){renderAnalysis(analyzeTweet(''));return;}const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';if(!await consumeAnalysis())return;renderAnalysis(analyzeTweet($('content').value,a));});
 $('exampleBtn').addEventListener('click',()=>{$('content').value='ليش بعض التغريدات تنتشر رغم أنها قصيرة؟\nالسر مو في طول النص؛ في فكرة واضحة تبدأ بتناقض، وتقدم معلومة جديدة، وتنتهي بسؤال يفتح نقاشًا حقيقيًا.\nوش أكثر افتتاحية تخليك توقف وتكمل القراءة؟';updateCounter();const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';renderAnalysis(analyzeTweet($('content').value,a));});
 $('content').addEventListener('input',()=>$('analysisOutput').innerHTML='');
 document.querySelectorAll('input[name="audience"]').forEach(el=>el.addEventListener('change',()=>{if($('analysisOutput').innerHTML)renderAnalysis(analyzeTweet($('content').value,el.value));}));
@@ -335,9 +477,22 @@ $('exportBtn').addEventListener('click',exportData);
 $('importBtn').addEventListener('click',()=>$('importFile').click());
 $('importFile').addEventListener('change',e=>{
  const file=e.target.files[0];if(!file)return;const reader=new FileReader();
- reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data)||!data.every(p=>p&&p.id&&p.content&&p.date&&p.platform))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟'))return;posts=data;persist();alert('تم استيراد البيانات بنجاح')}catch(err){alert('الملف غير صالح أو لا يحتوي على بيانات مخطط Halo.')}finally{e.target.value=''}};
+ reader.onload=async()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data)||!data.every(p=>p&&p.id&&p.content&&p.date&&p.platform))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟'))return;if(currentUser){const {error:delError}=await db.from('posts').delete().neq('id','');if(delError)throw delError}
+posts=data;await persist();alert('تم استيراد البيانات بنجاح')}catch(err){alert('الملف غير صالح أو لا يحتوي على بيانات مخطط Halo.')}finally{e.target.value=''}};
  reader.readAsText(file);
 });
+
+// ربط واجهة الحساب وتفعيل جلسة Supabase
+$('loginBtn').addEventListener('click',()=>handleAuth('login'));
+$('signupBtn').addEventListener('click',()=>handleAuth('signup'));
+$('resetPasswordBtn').addEventListener('click',()=>handleAuth('reset'));
+$('logoutBtn').addEventListener('click',async()=>{if(db){const {error}=await db.auth.signOut();if(error)authMessage(error.message,'error');else authMessage('تم تسجيل الخروج.','ok');}});
+if (!db) authMessage('قبل الاستخدام: أدخل Project URL والمفتاح العام من Supabase في إعدادات الملف.','error');
+else {
+  db.auth.getSession().then(({data,error})=>{if(error)authMessage(error.message,'error');applySession(data?.session||null);});
+  db.auth.onAuthStateChange((_event,session)=>{setTimeout(async()=>{await applySession(session);if(_event==='PASSWORD_RECOVERY'){const np=prompt('اكتب كلمة المرور الجديدة (6 أحرف على الأقل):');if(np&&np.length>=6){const {error}=await db.auth.updateUser({password:np});authMessage(error?'تعذر تغيير كلمة المرور: '+error.message:'تم تغيير كلمة المرور بنجاح ✅',error?'error':'ok');}else if(np!==null){authMessage('كلمة المرور قصيرة، اطلب رابطًا جديدًا وحاول مرة ثانية.','error');}}},0);});
+}
+
 const now=new Date();$('date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 updateCounter();updateStats();renderPosts();renderCalendar();updateBackupNotice();
 </script>
