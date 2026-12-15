@@ -85,13 +85,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
  <p class="tagline">افحص تغريدتك قبل تنشرها.. واعرف وش تحبه الخوارزمية</p>
 </header>
 
+<section class="auth-panel" id="authPanel">
+ <h2>👤 حسابك</h2>
+ <div id="quotaBadge" class="auth-status">متاح فحص تجريبي واحد</div>
+ <div id="accountBar" class="hidden-auth" style="margin:6px 0 10px">مسجّل باسم: <strong id="accountEmail"></strong> <button type="button" class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
+ <div class="auth-grid">
+  <input type="email" id="authEmail" placeholder="بريدك الإلكتروني" autocomplete="email" dir="ltr">
+  <input type="password" id="authPassword" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr">
+ </div>
+ <div class="auth-actions" style="margin-top:10px">
+  <button type="button" class="primary" id="signupBtn">إنشاء حساب مجاني</button>
+  <button type="button" class="secondary" id="loginBtn">تسجيل الدخول</button>
+  <button type="button" class="secondary" id="resetPasswordBtn">نسيت كلمة المرور؟</button>
+ </div>
+ <div id="authMessage" class="auth-status">سجّل مجانًا واحصل على 5 فحوصات كل شهر، ومنشوراتك تنحفظ في حسابك.</div>
+</section>
+
+
 <div class="stats">
  <div class="stat"><span>إجمالي المنشورات</span><strong id="total">0</strong></div>
  <div class="stat"><span>منشورات هذا الشهر</span><strong id="monthly">0</strong></div>
  <div class="stat"><span>منشورات منشورة</span><strong id="published">0</strong></div>
 </div>
 <div id="backupNotice" class="notice">⚠️ لديك أكثر من 10 منشورات ولم تُنشئ نسخة احتياطية بعد. صدّر بياناتك الآن حتى لا تفقدها إذا حذفت بيانات المتصفح أو غيّرت الجهاز.</div>
-<div class="hint" id="storageHint">🔒 سجّل الدخول لمزامنة منشوراتك بأمان عبر Supabase. المنشورات في حسابك لا يراها سواك.</div>
+<div class="hint" id="storageHint">🔒 سجّل الدخول عشان تنحفظ منشوراتك في حسابك بأمان، ولا يشوفها أحد غيرك.</div>
 
 <section class="card">
 <h2 id="formTitle">✍️ إنشاء منشور جديد</h2>
@@ -228,7 +245,7 @@ async function persist() {
     const rows=posts.map(toPostRow);
     if (rows.length) {
       const {error}=await db.from('posts').upsert(rows,{onConflict:'user_id,id'});
-      if (error) { alert('تعذر حفظ المنشورات في Supabase: '+error.message); return; }
+      if (error) { alert('تعذر حفظ المنشورات: '+error.message); return; }
     }
   } else {
     try { localStorage.setItem(KEY,JSON.stringify(posts)); }
@@ -286,12 +303,12 @@ async function applySession(session) {
   $('authEmail').disabled=!!currentUser;
   if (currentUser) {
     $('accountEmail').textContent=currentUser.email||'حسابك';
-    $('storageHint').textContent='☁️ منشوراتك محفوظة في Supabase ومحمية بسياسات RLS؛ كل حساب يصل إلى منشوراته فقط.';
+    $('storageHint').textContent='☁️ منشوراتك محفوظة في حسابك ومحمية، ولا يشوفها أحد غيرك.';
     try { await loadUserPosts(); await loadProfile(); }
     catch(e) { authMessage('تعذر تحميل بيانات حسابك: '+e.message,'error'); }
   } else {
     $('accountEmail').textContent='';
-    $('storageHint').textContent='🔒 سجّل الدخول لمزامنة منشوراتك بأمان عبر Supabase. المنشورات في حسابك لا يراها سواك.';
+    $('storageHint').textContent='🔒 سجّل الدخول عشان تنحفظ منشوراتك في حسابك بأمان، ولا يشوفها أحد غيرك.';
     try { const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); posts=Array.isArray(saved)?saved:[]; } catch(e) { posts=[]; }
     setQuota(null); updateStats(); renderPosts(); renderCalendar(); updateBackupNotice();
   }
