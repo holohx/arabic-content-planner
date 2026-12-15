@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مخطط المحتوى العربي</title>
+<style>
+* { box-sizing: border-box; }
+body {
+      margin: 0;
+        font-family: Arial, sans-serif;
+          background: #101827;
+            color: white;
+              padding: 20px;
+}
+.container {
+      max-width: 700px;
+        margin: auto;
+}
+h1 { color: #38bdf8; }
+.card {
+      background: #1e293b;
+        padding: 20px;
+          border-radius: 14px;
+            margin-top: 20px;
+}
+input, textarea, select {
+      width: 100%;
+        padding: 13px;
+          margin: 10px 0;
+            border: 1px solid #475569;
+              border-radius: 8px;
+                background: #0f172a;
+                  color: white;
+                    font-size: 16px;
+}
+button {
+      background: #0284c7;
+        color: white;
+          border: none;
+            padding: 13px 20px;
+              border-radius: 8px;
+                font-size: 16px;
+                  cursor: pointer;
+}
+.post {
+      background: #334155;
+        padding: 15px;
+          border-radius: 10px;
+            margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>مخطط المحتوى العربي</h1>
+<p>خطط منشوراتك ونظّم أفكارك بسهولة.</p>
+
+<div class="card">
+<h2>إضافة فكرة جديدة</h2>
+
+<input id="title" placeholder="عنوان المنشور">
+
+<select id="platform">
+<option value="X">منصة X</option>
+<option value="Facebook">فيسبوك</option>
+<option value="Instagram">إنستغرام</option>
+<option value="TikTok">تيك توك</option>
+</select>
+
+<textarea id="content" rows="5"
+placeholder="اكتب محتوى المنشور هنا..."></textarea>
+
+<button onclick="addPost()">حفظ المنشور</button>
+</div>
+
+<div class="card">
+<h2>منشوراتي</h2>
+<div id="posts"></div>
+</div>
+</div>
+
+<script>
+function addPost() {
+     const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+       const platform = document.getElementById('platform').value;
+
+        if (!title || !content) {
+               alert('يرجى إدخال العنوان والمحتوى');
+                  return;
+        }
+
+         const post = document.createElement('div');
+          post.className = 'post';
+           post.innerHTML =
+            '<h3></h3><p></p><small></small>';
+             post.querySelector('h3').textContent = title;
+              post.querySelector('p').textContent = content;
+               post.querySelector('small').textContent = platform;
+
+                document.getElementById('posts').appendChild(post);
+                 document.getElementById('title').value = '';
+                  document.getElementById('content').value = '';
+}
+</script>
+</body>
+</html>
+        }
+}
