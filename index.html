@@ -290,6 +290,7 @@ function authMessage(message, type='') {
 }
 function setQuota(profile) {
   currentProfile = profile;
+  if (typeof updateImproveSub === 'function') updateImproveSub();
   const el = $('quotaBadge'); if (!el) return;
   if (!currentUser) { el.textContent = guestUsed ? 'انتهت تجربة الزائر' : 'متاح فحص تجريبي واحد'; return; }
   if (profile?.plan === 'pro') el.textContent = '✨ Pro — فحوصات بلا حد';
@@ -301,7 +302,7 @@ function setQuota(profile) {
 }
 async function loadProfile() {
   if (!currentUser) { setQuota(null); return; }
-  const {data,error} = await db.from('profiles').select('plan,checks_count,month_started').eq('id',currentUser.id).single();
+  const {data,error} = await db.from('profiles').select('plan,checks_count,month_started,free_improve_count').eq('id',currentUser.id).single();
   if (error) { authMessage('تعذر تحميل بيانات حسابك. حدّث الصفحة وحاول مرة ثانية.','error'); return; }
   setQuota(data);
 }
@@ -476,7 +477,7 @@ async function handleCheckoutReturn() {
   checkoutBanner('شكرًا لاشتراكك! جاري تأكيد تفعيل Pro على حسابك…','wait');
   for (let i=0;i<8;i++) {
     try {
-      const {data,error}=await db.from('profiles').select('plan,checks_count,month_started').eq('id',currentUser.id).single();
+      const {data,error}=await db.from('profiles').select('plan,checks_count,month_started,free_improve_count').eq('id',currentUser.id).single();
       if (!error && data) { setQuota(data); if (data.plan==='pro') { checkoutBanner('تم تفعيل Halo Pro على حسابك ✅ فحوصاتك الآن بلا حد.','ok'); return; } }
     } catch(e) {}
     await sleepMs(1500);
@@ -851,7 +852,7 @@ setupMedia();
 const now=new Date();$('date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 updateCounter();updateStats();renderPosts();renderCalendar();updateBackupNotice();
 
-// ===== «حسّنها لي» بالذكاء الاصطناعي (Halo Pro) =====
+// ===== «حسّنها لي» (تجربتان مجانيتان لكل حساب مجاني، و150 شهريًا لمشتركي Pro) =====
 const IMPROVE_URL = SUPABASE_URL + '/functions/v1/improve-tweet';
 let lastAnalysis = null, improveBusy = false;
 const _renderAnalysisBeforeImprove = renderAnalysis;
@@ -866,20 +867,43 @@ function mountImproveBox(r){
   lastAnalysis = { text, audience, score: analyzeTweet(text, audience).score, issues: (r.bad || []).slice(0, 8) };
   const box = document.createElement('div');
   box.className = 'improve-box'; box.id = 'improveBox';
-  box.innerHTML = '<button type="button" class="improve-btn" id="improveBtn">✨ حسّنها لي بالذكاء الاصطناعي <span class="pro-badge">PRO</span></button>'
-    + '<p class="improve-sub">يعيد الذكاء الاصطناعي صياغة تغريدتك في 3 خيارات مختلفة بهوك أقوى، مع تقييم Halo لكل خيار.</p>'
+  box.innerHTML = '<button type="button" class="improve-btn" id="improveBtn">✨ حسّنها لي</button>'
+    + '<p class="improve-sub" id="improveSub">' + esc(improveSubText()) + '</p>'
     + '<div class="improve-out" id="improveOut" aria-live="polite"></div>';
   out.appendChild(box);
   $('improveBtn').addEventListener('click', onImproveClick);
 }
 function isProUser(){ return !!(currentUser && currentProfile && currentProfile.plan === 'pro'); }
+const FREE_IMPROVE_LIMIT = 2;
+function freeImproveLeft(){
+  const used = Math.max(0, Number(currentProfile?.free_improve_count || 0));
+  return Math.max(0, FREE_IMPROVE_LIMIT - used);
+}
+function improveSubText(){
+  const base = 'تحسين التغريدة بضغطة زر: إعادة صياغة فورية لـ 3 نسخ بأقوى الهوكات، مع تقييم Halo لكل نسخة.';
+  if (!currentUser) return base + ' سجّل الدخول أو أنشئ حسابًا مجانيًا واحصل على تجربتين مجانيتين لـ «حسّنها لي».';
+  if (isProUser()) return base;
+  return base + ' المتبقي من تجربتك المجانية: ' + freeImproveLeft() + ' من ' + FREE_IMPROVE_LIMIT;
+}
+function updateImproveSub(){ const el = $('improveSub'); if (el) el.textContent = improveSubText(); }
+function goToAuthPanel(){
+  const p = $('authPanel'); if (p) p.scrollIntoView({behavior:'smooth',block:'center'});
+  const em = $('authEmail'); if (em && !em.disabled) setTimeout(() => em.focus(), 400);
+}
+function showImproveGuestPrompt(){
+  const el = $('improveOut'); if(!el) return;
+  el.innerHTML = '<div class="improve-upsell"><b>✨ جرّب «حسّنها لي» مجانًا مرتين</b>'
+    + '<p>سجّل الدخول أو أنشئ حسابًا مجانيًا لتحصل على تجربتين مجانيتين لـ «حسّنها لي»، مع 5 فحوصات مجانية للتغريدات كل شهر.</p>'
+    + '<div class="actions"><button type="button" class="pro-btn" id="improveSignInBtn">تسجيل الدخول / إنشاء حساب مجاني</button></div>'
+    + '</div>';
+  $('improveSignInBtn').addEventListener('click', goToAuthPanel);
+}
 function showImproveUpsell(){
   const el = $('improveOut'); if(!el) return;
-  const guest = !currentUser;
-  el.innerHTML = '<div class="improve-upsell"><b>✨ «حسّنها لي» ميزة خاصة بمشتركي Pro</b>'
-    + '<p>تعيد صياغة تغريدتك بالذكاء الاصطناعي إلى 3 خيارات مختلفة، كل خيار بهوك أقوى وأسلوب بشري طبيعي، مع تقييم Halo المباشر لكل خيار لتشوف الفرق قبل النشر. ومع Pro تكون فحوصاتك بلا حد أيضًا.</p>'
+  if (!currentUser) { showImproveGuestPrompt(); return; }
+  el.innerHTML = '<div class="improve-upsell"><b>انتهت تجربتاك المجانيتان لـ «حسّنها لي»</b>'
+    + '<p>اشترك في Halo Pro بـ 10$ شهريًا لتحصل على 150 تحسينًا شهريًا وفحوصات بلا حد.</p>'
     + '<div class="actions"><button type="button" class="pro-btn" id="improveUpgradeBtn">اشترك في Pro — 10$ شهريًا</button></div>'
-    + (guest ? '<p class="meta" style="margin:8px 0 0">سجّل الدخول أو أنشئ حسابًا أولًا، عشان نربط اشتراك Pro بحسابك.</p>' : '')
     + '</div>';
   $('improveUpgradeBtn').addEventListener('click', startPolarCheckout);
 }
@@ -889,7 +913,7 @@ function showImproveMsg(msg){
 }
 function improveErrorText(status, code){
   if (status === 401) return 'انتهت جلستك. سجّل الدخول مرة ثانية ثم حاول.';
-  if (status === 403 || code === 'pro_required') return 'ميزة «حسّنها لي» متاحة لمشتركي Pro فقط.';
+  if (status === 403 || code === 'pro_required' || code === 'free_trial_used') return 'انتهت تجربتاك المجانيتان لـ «حسّنها لي».';
   if (status === 429 || code === 'limit_reached') return 'وصلت إلى الحد الشهري للتحسين (150 تحسينًا هذا الشهر). يتجدد الحد مع بداية الشهر الجديد.';
   if (status === 503 || code === 'ai_not_configured') return 'خدمة «حسّنها لي» قيد التجهيز الآن، وستكون متاحة قريبًا. لم يُخصم أي تحسين من رصيدك.';
   if (code === 'ai_busy') return 'الخدمة مشغولة الآن. انتظر دقيقة ثم حاول مرة ثانية. لم يُخصم أي تحسين من رصيدك.';
@@ -898,7 +922,7 @@ function improveErrorText(status, code){
 }
 async function onImproveClick(){
   if (improveBusy) return;
-  if (!isProUser()) { showImproveUpsell(); return; }
+  if (!currentUser) { showImproveGuestPrompt(); return; }
   const text = $('content').value.trim();
   if (!text) { showImproveMsg('اكتب نص التغريدة أولًا.'); return; }
   const audience = document.querySelector('input[name="audience"]:checked')?.value || 'followers';
@@ -906,7 +930,7 @@ async function onImproveClick(){
   const issues = (lastAnalysis && lastAnalysis.text === text) ? lastAnalysis.issues : (analyzeTweet(text, audience).bad || []).slice(0, 8);
   const btn = $('improveBtn'), out = $('improveOut');
   improveBusy = true; if (btn) btn.disabled = true;
-  out.innerHTML = '<div class="improve-loading"><span class="improve-spin" aria-hidden="true"></span><span>جاري تحسين التغريدة...</span></div>';
+  out.innerHTML = '<div class="improve-loading"><span class="improve-spin" aria-hidden="true"></span><span>جارٍ تحسين التغريدة وتجهيز 3 نسخ...</span></div>';
   try {
     const { data: s } = await db.auth.getSession();
     const token = s?.session?.access_token;
@@ -921,10 +945,15 @@ async function onImproveClick(){
       });
     } finally { clearTimeout(timer); }
     let data = null; try { data = await res.json(); } catch(e) { data = null; }
-    if (res.status === 403) { showImproveUpsell(); return; }
+    if (res.status === 403) {
+      if (data?.error === 'free_trial_used' && currentProfile) currentProfile.free_improve_count = FREE_IMPROVE_LIMIT;
+      updateImproveSub(); showImproveUpsell(); return;
+    }
     if (!res.ok) { showImproveMsg(improveErrorText(res.status, data?.error)); return; }
     const opts = Array.isArray(data?.options) ? data.options.filter(o => o && typeof o.text === 'string' && o.text.trim()) : [];
     if (!opts.length) { showImproveMsg(improveErrorText(502)); return; }
+    if (currentProfile && data?.tier === 'free' && Number.isFinite(Number(data?.used))) currentProfile.free_improve_count = Number(data.used);
+    updateImproveSub();
     renderImproveResults(opts, before, audience, data);
   } catch(e) {
     showImproveMsg('تعذر الاتصال بخدمة التحسين. تأكد من الإنترنت وحاول مرة ثانية.');
@@ -939,7 +968,7 @@ function renderImproveResults(opts, before, audience, data){
   const limit = Number(data?.limit) || 150;
   const remaining = Number.isFinite(Number(data?.remaining)) ? Number(data.remaining) : null;
   out.innerHTML = '<div class="improve-head"><b>✨ 3 خيارات محسّنة لتغريدتك</b>'
-    + (remaining !== null ? '<span class="improve-left">المتبقي هذا الشهر: ' + remaining + ' / ' + limit + '</span>' : '') + '</div>'
+    + (remaining !== null ? '<span class="improve-left">' + (data?.tier === 'free' ? 'المتبقي من تجربتك المجانية: ' + remaining + ' من ' + limit : 'المتبقي هذا الشهر: ' + remaining + ' / ' + limit) + '</span>' : '') + '</div>'
     + '<div class="improve-grid">' + scored.map((o, i) => '<article class="improve-card' + (o.score === best ? ' best' : '') + '">'
       + '<div class="improve-label">' + esc(o.label || ('خيار ' + (i + 1))) + '</div>'
       + '<div class="improve-score" title="تقييم Halo"><span>' + before + '%</span><span aria-hidden="true">←</span><span class="to">' + o.score + '%</span></div>'
