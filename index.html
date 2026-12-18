@@ -366,7 +366,19 @@ async function applySession(session) {
   if (currentUser) { if (am.textContent.trim()===AUTH_PROMPT) am.classList.add('hidden-auth'); }
   else { am.classList.remove('hidden-auth'); if (!am.textContent.trim()) authMessage(AUTH_PROMPT); }
   if (currentUser) {
-    $('accountEmail').textContent=currentUser.email||'حسابك';
+    $('accountEmail').textContent='حسابك';
+    (async()=>{
+      const em=(currentUser.email||'').trim().toLowerCase();
+      let isOwner=false;
+      if(em&&window.crypto&&crypto.subtle){
+        const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(em));
+        const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+        isOwner=(hex==='91254d30b19ddff2ef99ba1f06c629cb15218419806fd492ac46342651b84b0b');
+      }
+      if(currentUser&&currentUser.email){
+        $('accountEmail').textContent=isOwner?'مدير الموقع Halo':(currentUser.user_metadata?.display_name||currentUser.email||'حسابك');
+      }
+    })();
     $('storageHint').textContent='☁️ منشوراتك محفوظة في حسابك ومحمية، ولا يشوفها أحد غيرك.';
     try { await loadUserPosts(); await loadProfile(); }
     catch(e) { authMessage('تعذر تحميل بيانات حسابك: '+arError(e),'error'); }
