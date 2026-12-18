@@ -76,6 +76,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 .hidden-auth{display:none!important}
 @media(max-width:650px){.auth-grid{grid-template-columns:1fr}}
 
+
+.algo-badge{display:inline-block;margin-top:10px;background:#13243a;border:1px solid #294b70;color:#b8d8ff;border-radius:20px;padding:3px 12px;font-size:12.5px;font-weight:700}
+.media-box{margin:12px 0 4px}
+.media-drop{border:1.5px dashed #3d5d82;border-radius:13px;padding:16px 12px;background:#0c1627;text-align:center;cursor:pointer;color:#c5d6ea;transition:.18s}
+.media-drop:hover,.media-drop.drag{border-color:var(--cyan);background:#12263d}
+.media-drop:focus-visible{outline:3px solid #8bc3ff;outline-offset:2px}
+.media-drop strong{display:block;font-size:15px;color:#dcecff}
+.media-preview{display:flex;gap:12px;align-items:center;text-align:right;flex-wrap:wrap;margin-top:10px;background:#0c1627;border:1px solid var(--line);border-radius:13px;padding:10px}
+.media-preview img,.media-preview video{width:120px;max-width:40%;max-height:120px;border-radius:10px;background:#000;object-fit:contain;flex:none}
+.media-info{flex:1;min-width:150px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.media-info b{color:#dcecff;font-size:14px;margin-left:6px}.media-name{display:inline-block;max-width:100%;color:#dcecff;font-weight:700;overflow-wrap:anywhere;unicode-bidi:isolate}
+.media-info .danger{padding:6px 11px;font-size:13px;margin-top:6px}
+.media-wm{display:flex;gap:8px;align-items:flex-start;font-weight:500;margin-top:9px;line-height:1.6;cursor:pointer}
+.media-wm input{width:18px;height:18px;margin:4px 0 0;flex:none;accent-color:var(--blue)}
+.media-hidden{display:none!important}
+.media-report{margin-top:12px;border:1px solid #294b70;border-radius:12px;padding:12px;background:#0e1c30}
+.media-report h4{margin:0 0 6px}
+.media-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.media-fact{background:#0c1627;border:1px solid var(--line);border-radius:9px;padding:7px 9px;overflow-wrap:anywhere}
+.media-fact span{display:block;color:var(--muted);font-size:12px}
+.media-fact b{font-size:14px}
+.rules-note{margin-top:12px;border:1px dashed #42658b;border-radius:12px;padding:10px 12px;background:#0c1728;font-size:13.5px}
+.rules-note h4{margin:0 0 4px;font-size:15px}
+.rules-note ul{margin:4px 0 0;padding-right:20px}
 </style>
 </head>
 <body>
@@ -83,6 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>خارج المألوف <span style="color:var(--cyan)">| Halo</span></h1><div class="subtitle">مدرّب خوارزمية إكس بالعربي</div></div></div>
  <p class="tagline">افحص تغريدتك قبل تنشرها.. واعرف وش تحبه الخوارزمية</p>
+ <div class="algo-badge" id="algoBadge">⚙️ قواعد الفحص: تحديث 17 ديسمبر 2026<br><bdi dir="ltr">commit 309040d</bdi></div>
 </header>
 
 <section class="auth-panel" id="authPanel">
@@ -120,6 +145,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 </div>
 <label for="content">نص المنشور</label>
 <textarea id="content" placeholder="اكتب تغريدتك هنا..." required></textarea>
+
+<div class="media-box" id="mediaBox">
+ <label for="mediaInput">🖼️ صورة أو فيديو مع التغريدة (اختياري)</label>
+ <div class="media-drop" id="mediaDrop" tabindex="0" role="button" aria-label="أضف صورة أو فيديو للفحص">
+  <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+  <div id="mediaEmpty"><strong>اسحب الصورة أو الفيديو هنا، أو اضغط للاختيار</strong><span class="meta">الفحص يتم داخل متصفحك 100%، ولا يُرفع الملف لأي خادم.</span></div>
+ </div>
+ <div id="mediaPreview" class="media-preview media-hidden"></div>
+ <label class="media-wm" for="mediaWatermark"><input type="checkbox" id="mediaWatermark"> <span>هل تحتوي الصورة/الفيديو على علامة مائية من منصة أخرى (مثل TikTok أو Reels)؟</span></label>
+</div>
 <div style="margin:10px 0"><label>👥 الجمهور المستهدف</label>
 <div class="audience-wrap"><label class="audience-option"><input type="radio" name="audience" value="followers" checked> متابعيني</label><label class="audience-option"><input type="radio" name="audience" value="new"> ناس جدد</label></div>
 <button type="button" class="purple" id="exampleBtn">✨ جرّب بمثال</button></div>
@@ -363,6 +398,7 @@ function resetForm(){
  $('postForm').reset();$('editId').value='';$('time').value='21:00';
  $('formTitle').textContent='✍️ إنشاء منشور جديد';$('saveBtn').textContent='حفظ المنشور';
  $('threadOutput').innerHTML='';$('analysisOutput').innerHTML='';updateCounter();
+ if(typeof clearMedia==='function')clearMedia();
 }
 function weightedText(text){
  const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('ar',{granularity:'grapheme'}):null;
@@ -470,6 +506,10 @@ function analyzeTweet(text,audience='followers'){
  const q=rx.q.test(first),num=rx.num.test(first),con=rx.con.test(first),hook=rx.hook.test(first),info=rx.info.test(t),ask=rx.ask.test(t),attack=rx.attack.test(t);
  const urls=(t.match(/https?:\/\/[^\s]+/giu)||[]).length,hashtags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length,count=xCharacterCount(t);
  const hooks=[q,num,con,hook].filter(Boolean).length;let score=55;
+ const mentions=(t.match(/(^|[^\p{L}\p{N}_@])@[A-Za-z0-9_]{1,15}/gu)||[]).length;
+ const bait=/(اكتب\s*[«"'(\[]?\s*تم(?!\p{L})|فولو\s*باك|فولباك|تابعني\s*(و|وأ)تابع|متابعة\s*مقابل\s*متابعة|(?<!\p{L})(لايك|ريتويت|رتويت)\s*(لو|إذا|اذا|لمن)(?!\p{L})|سو[ي]?\s*(لايك|فولو)\s*و)/iu.test(t);
+ const rtbeg=/(?<!\p{L})و?(ريتويت|رتويت|ريبوست|أعد\s*النشر|اعد\s*النشر)\s*(للجميع|لو|إذا|اذا|عشان|حتى|وانشر|وانشروها)(?!\p{L})|(?<!\p{L})(اقتبسها|اقتبسوه|اقتبس\s*(هذي|هذه|التغريدة)|سو[ي]?\s*كوت|اعمل\s*كوت)(?!\p{L})/iu.test(t);
+ const bmbeg=/(?<!\p{L})و?(احفظها|احفظوه|احفظ\s*(هذي|هذه|التغريدة|المنشور)|سو[ي]?\s*(حفظ|بوك\s*مارك)|لا\s*تنس[ىي]\s*الحفظ)(?!\p{L})/iu.test(t);
  if(xCharacterCount(first)<=90&&hooks>=2){score+=18;good.push('السطر الأول يجمع أكثر من عنصر جذب.')}
  else if(hooks===1){score+=10;good.push('في الافتتاحية عنصر جذب واضح.')}
  else{score-=8;bad.push('السطر الأول وصفي أو طويل؛ ابدأ بسؤال أو رقم أو تناقض أو فضول.')}
@@ -478,7 +518,14 @@ function analyzeTweet(text,audience='followers'){
  if(endQ){score+=12;good.push('تنتهي بسؤال محدد يفتح باب النقاش. في كود خوارزمية X: الرد ×5 والاقتباس ×7 مقابل اللايك ×0.708.')}
  else if(ask){score+=5;good.push('يوجد طلب نقاش، لكن اجعله سؤالًا محددًا مرتبطًا بفكرتك بدل سؤال عام.')}
  if(attack){score-=18;bad.push('اللغة هجومية؛ انتقد الفكرة لا الأشخاص.')}
- if(urls){score-=Math.min(12,urls*5);bad.push('يوجد رابط؛ اجعل النص مفيدًا حتى دون فتحه.')}
+ if(urls){score-=Math.min(12,urls*5);bad.push('يوجد رابط خارجي في نص التغريدة (تصنيف LinkSpam في تحديث 17 ديسمبر): ضع الرابط في رد تحت التغريدة بدل نصها، واجعل النص مفيدًا وحده.')}
+ if(mentions>=3){score-=8;bad.push('فيها '+mentions+' إشارات @ لحسابات (تصنيف ReplyMentionSpam): الإشارات الكثيرة في تغريدة واحدة تبدو كسبام. اكتفِ بإشارة أو إشارتين عند الحاجة.')}
+ if(bait){score-=14;bad.push('فيها طلب تفاعل مصطنع مثل «اكتب تم» أو «تابعني وأتابعك» (تصنيف PlatformManipulation): هذا التلاعب يقلل الثقة ويعرّض التغريدة للتصنيف كسبام.')}
+ if(rtbeg){score-=10;bad.push('فيها طلب إعادة نشر أو اقتباس (تصنيفا RetweetSpam وQuoteSpam): اطلب رأي القارئ بدل «ريتويت للجميع» أو «اقتبسها».')}
+ if(bmbeg){score-=6;bad.push('فيها طلب حفظ التغريدة، ووزن الحفظ في الخوارزمية صفر؛ لا فائدة منه، وقد يبدو تسوّلًا للتفاعل.')}
+ const futureGood=endQ||ask||info||hooks>=1||rx.q.test(t);
+ if(futureGood){score+=5;good.push('إشارة البقاء 5 دقائق بعد التغريدة (FutureTime5mWeight = 0.000225 لكل ثانية، مفعّلة في تحديث 17 ديسمبر): فيها سؤال أو فضول أو قيمة تخلّي القارئ يكمّل تصفّح إكس بعدها.')}
+ else{score-=7;bad.push('إشارة البقاء 5 دقائق بعد التغريدة (FutureTime5mWeight): التغريدة تبدو نهاية مسدودة. أضف سؤال نقاش حقيقي أو معلومة أو فضول يخلّي القارئ يكمّل في إكس بدل ما يمل ويقفل التطبيق.')}
  if(hashtags>2){score-=6;bad.push('قلّل الهاشتاقات إلى ما يخدم الموضوع.')}
  if(count>280){score-=12;bad.push('تتجاوز التغريدة 280 وحدة محسوبة.')}else good.push('ضمن حد 280 وحدة محسوبة.')
  if(!/[؟?]\s*$/.test(lines.at(-1)||'')&&!ask)bad.push('أضف سؤالًا ختاميًا محددًا إذا كان مناسبًا للفكرة.');
@@ -494,12 +541,15 @@ function analyzeTweet(text,audience='followers'){
   if(!ask&&!/[؟?]\s*$/.test(lines.at(-1)||''))changes.push({p:2,part:'السطر الأخير',tip:'اختم بسؤال محدد يفتح نقاشًا حقيقيًا.'});
  }
  if(attack)changes.push({p:1,part:'العبارة الهجومية',tip:'استبدل الهجوم على الأشخاص بنقد الفكرة أو السلوك.'});
- if(urls)changes.push({p:2,part:'الرابط',tip:'قلّل الروابط وأضف خلاصة مفيدة داخل التغريدة.'});
+ if(urls)changes.push({p:2,part:'الرابط',tip:'انقل الرابط إلى أول رد تحت التغريدة، وخلِّ النص مفيدًا بدونه.'});
+ if(mentions>=3)changes.push({p:1,part:'الإشارات @',tip:'قلّل الإشارات إلى إشارة أو إشارتين فقط.'});
+ if(bait||rtbeg||bmbeg)changes.push({p:1,part:'طلب التفاعل',tip:'احذف طلب «تم» أو الريتويت أو الحفظ، واستبدله بسؤال حقيقي عن الفكرة.'});
+ if(!futureGood)changes.push({p:2,part:'ما بعد التغريدة',tip:'اختم بسؤال أو فكرة تفتح فضول القارئ ليكمّل تصفّح إكس.'});
  if(count>280)changes.push({p:1,part:'النص كاملًا',tip:'اختصره حتى لا يتجاوز الحد.'});
  if(changes.length<2)changes.push({p:3,part:'تفصيل الفكرة',tip:'أضف مثالًا ملموسًا أو رقمًا يدعم الفكرة.'});
  changes.sort((a,b)=>a.p-b.p);score=Math.max(0,Math.min(100,Math.round(score)));
- const ready=score>=72&&count<=280&&!attack;
- return{score,good,bad,changes:changes.slice(0,3),signals,verdict:ready?'ready':'edit',reason:ready?'الافتتاحية واضحة والمخاطر النصية الظاهرة محدودة.':'هناك نقطة أو أكثر تستحق التحسين قبل النشر.'};
+ const ready=score>=72&&count<=280&&!attack&&!bait&&mentions<3;
+ return{score,good,bad,changes:changes.slice(0,3),signals,media:null,rules:{futureGood,mentions,bait,rtbeg,bmbeg,urls},verdict:ready?'ready':'edit',reason:ready?'الافتتاحية واضحة والمخاطر النصية الظاهرة محدودة.':'هناك نقطة أو أكثر تستحق التحسين قبل النشر.'};
 }
 function renderAnalysis(r){
  const rows=r.signals.map(s=>`<div class="signal"><b>${esc(s.name)} <small dir="ltr">(${s.weight>0?'+':''}${s.weight})</small></b><div class="signal-track"><div class="signal-fill ${s.type}" style="width:${Math.round(s.v*100)}%"></div></div><div class="signal-level">${s.level}</div></div>`).join('');
@@ -508,12 +558,18 @@ function renderAnalysis(r){
  <h4>🛠️ وش تعدّل؟</h4><ol class="changes">${r.changes.map(c=>`<li><b>${esc(c.part)}:</b> ${esc(c.tip)}</li>`).join('')}</ol>
  ${r.good.length?'<h4 class="positive">✓ نقاط إيجابية</h4><ul>'+r.good.map(x=>`<li class="positive">${esc(x)}</li>`).join('')+'</ul>':''}
  ${r.bad.length?'<h4 class="negative">! ملاحظات</h4><ul>'+r.bad.map(x=>`<li class="negative">${esc(x)}</li>`).join('')+'</ul>':''}
- <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث ديسمبر 2026)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
+ ${r.media?`<div class="media-report"><h4>${r.media.kind==='image'?'🖼️ فحص الصورة':'🎬 فحص الفيديو'} <small class="meta">(داخل متصفحك)</small></h4><div class="media-facts">${r.media.facts.map(f=>`<div class="media-fact"><span>${esc(f.k)}</span><b>${f.ltr?ltr(f.v):esc(f.v)}</b></div>`).join('')}</div><div class="meta">أثر الوسائط على المؤشر: <b dir="ltr">${r.media.delta>0?'+':''}${r.media.delta}</b></div><ul>${r.media.good.map(x=>`<li class="positive">✓ ${esc(x)}</li>`).join('')}${r.media.bad.map(x=>`<li class="negative">! ${esc(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="rules-note"><h4>⚙️ قواعد تحديث 17 ديسمبر 2026</h4><div class="meta"><bdi dir="ltr">commit 309040d</bdi></div><ul>
+ <li class="${r.rules.futureGood?'positive':'negative'}">${r.rules.futureGood?'✓':'!'} إشارة البقاء 5 دقائق بعد التغريدة (FutureTime5mWeight = 0.000225/ثانية): ${r.rules.futureGood?'التغريدة فيها ما يشد القارئ يكمّل في إكس.':'تحتاج سؤالًا أو فضولًا أو قيمة تخلّي القارئ يكمّل.'}</li>
+ <li class="${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'negative':'positive'}">${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'!':'✓'} تصنيفات السبام الخمسة (PlatformManipulation، ReplyMentionSpam، LinkSpam، QuoteSpam، RetweetSpam): ${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'يوجد نمط قد يُصنَّف ضمنها؛ راجع الملاحظات.':'لا يوجد نمط ظاهر منها في النص.'}</li>
+ <li class="${r.rules.bmbeg?'negative':'neutral'}">${r.rules.bmbeg?'!':'•'} وزن الحفظ = 0: ${r.rules.bmbeg?'احذف طلب الحفظ.':'لا تطلب حفظ التغريدة.'}</li>
+ </ul></div>
+ <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث 17 ديسمبر 2026، الإصدار 309040d)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
 }
-$('analyzeBtn').addEventListener('click',async()=>{if(!$('content').value.trim()){alert('اكتب نص التغريدة أولًا.');return;}const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';if(!await consumeAnalysis())return;renderAnalysis(analyzeTweet($('content').value,a));});
-$('exampleBtn').addEventListener('click',()=>{$('content').value='ليش بعض التغريدات تنتشر رغم أنها قصيرة؟\nالسر مو في طول النص؛ في فكرة واضحة تبدأ بتناقض، وتقدم معلومة جديدة، وتنتهي بسؤال يفتح نقاشًا حقيقيًا.\nوش أكثر افتتاحية تخليك توقف وتكمل القراءة؟';updateCounter();const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';renderAnalysis(analyzeTweet($('content').value,a));});
+$('analyzeBtn').addEventListener('click',async()=>{if(!$('content').value.trim()){alert('اكتب نص التغريدة أولًا.');return;}const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';await runAnalysis(a,true);});
+$('exampleBtn').addEventListener('click',()=>{$('content').value='ليش بعض التغريدات تنتشر رغم أنها قصيرة؟\nالسر مو في طول النص؛ في فكرة واضحة تبدأ بتناقض، وتقدم معلومة جديدة، وتنتهي بسؤال يفتح نقاشًا حقيقيًا.\nوش أكثر افتتاحية تخليك توقف وتكمل القراءة؟';updateCounter();const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';runAnalysis(a,false);});
 $('content').addEventListener('input',()=>$('analysisOutput').innerHTML='');
-document.querySelectorAll('input[name="audience"]').forEach(el=>el.addEventListener('change',()=>{if($('analysisOutput').innerHTML)renderAnalysis(analyzeTweet($('content').value,el.value));}));
+document.querySelectorAll('input[name="audience"]').forEach(el=>el.addEventListener('change',()=>{if($('analysisOutput').innerHTML)runAnalysis(el.value,false);}));
 function exportData(){
  const blob=new Blob([JSON.stringify(posts,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='halo-content-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -541,6 +597,147 @@ else {
   if(urlErr.get('error_description')||urlErr.get('error_code')) authMessage(arError({message:urlErr.get('error_description')||'',code:urlErr.get('error_code')||urlErr.get('error')||''}),'error');
   db.auth.onAuthStateChange((_event,session)=>{setTimeout(async()=>{await applySession(session);if(_event==='PASSWORD_RECOVERY'){const np=prompt('اكتب كلمة المرور الجديدة (6 أحرف على الأقل):');if(np&&np.length>=6){const {error}=await db.auth.updateUser({password:np});authMessage(error?'تعذر تغيير كلمة المرور: '+arError(error):'تم تغيير كلمة المرور بنجاح ✅',error?'error':'ok');}else if(np!==null){authMessage('كلمة المرور قصيرة، اطلب رابطًا جديدًا وحاول مرة ثانية.','error');}}},0);});
 }
+
+
+// ===== فحص الوسائط داخل المتصفح (المرحلة 1) =====
+let mediaState=null, mediaToken=0;
+const ltr=x=>'<bdi dir="ltr">'+esc(x)+'</bdi>';
+const fmtSize=n=>n<1024?n+' بايت':n<1048576?(n/1024).toFixed(1)+' كيلوبايت':(n/1048576).toFixed(2)+' ميجابايت';
+const fmtRatio=r=>r.toFixed(2).replace(/\.?0+$/,'')+':1';
+function ratioName(w,h){
+ const r=w/h,c=[[16/9,'16:9'],[1,'1:1'],[4/5,'4:5'],[3/4,'3:4'],[9/16,'9:16'],[4/3,'4:3'],[3/2,'3:2'],[2/3,'2:3']];
+ let best=null,bd=1;for(const [v,n] of c){const d=Math.abs(r-v)/v;if(d<bd){bd=d;best=n}}
+ return bd<=0.04?best:null;
+}
+function clearMedia(){
+ mediaToken++;
+ if(mediaState?.url)URL.revokeObjectURL(mediaState.url);
+ mediaState=null;$('mediaInput').value='';
+ $('mediaPreview').innerHTML='';$('mediaPreview').classList.add('media-hidden');
+ $('mediaDrop').classList.remove('media-hidden');$('mediaWatermark').checked=false;
+ $('analysisOutput').innerHTML='';
+}
+function renderMediaPreview(){
+ const m=mediaState;if(!m)return;
+ const el=m.kind==='image'?`<img src="${m.url}" alt="معاينة الصورة">`:`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
+ const dims=m.error?'':(m.ready?`الأبعاد ${ltr(m.width+'×'+m.height)} بكسل<br>الحجم ${esc(fmtSize(m.size))}${m.kind==='video'&&isFinite(m.duration)?'<br>المدة '+esc(m.duration.toFixed(1))+' ثانية':''}`:'جارٍ قراءة الملف…');
+ $('mediaPreview').innerHTML=el+`<div class="media-info"><div><b>${m.kind==='image'?'🖼️ صورة':'🎬 فيديو'}</b> <bdi class="media-name" dir="ltr">${esc(m.name)}</bdi></div><div>${m.error?esc(m.error):dims}</div><button type="button" class="danger" id="removeMediaBtn">✕ إزالة الوسائط</button></div>`;
+ $('mediaPreview').classList.remove('media-hidden');$('mediaDrop').classList.add('media-hidden');
+ $('removeMediaBtn').addEventListener('click',clearMedia);
+}
+async function loadMediaFile(file){
+ if(!file)return;
+ const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':(/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(file.name)?'image':/\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(file.name)?'video':null);
+ if(!kind){alert('اختر ملف صورة أو فيديو فقط.');return}
+ clearMedia();
+ const token=mediaToken;
+ mediaState={kind,file,name:file.name,size:file.size,url:URL.createObjectURL(file),ready:false,error:''};
+ renderMediaPreview();
+ try{
+  if(kind==='image'){
+   const img=new Image();img.src=mediaState.url;await img.decode();
+   if(token!==mediaToken)return;
+   Object.assign(mediaState,{width:img.naturalWidth,height:img.naturalHeight,ready:true});
+  }else{
+   const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;v.src=mediaState.url;
+   await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('timeout')),15000);v.onloadedmetadata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('decode'))}});
+   if(token!==mediaToken)return;
+   Object.assign(mediaState,{width:v.videoWidth,height:v.videoHeight,duration:v.duration,ready:true});
+   const st=await detectStaticVideo(v,v.duration);
+   if(token!==mediaToken)return;
+   mediaState.staticInfo=st;
+  }
+ }catch(e){if(token!==mediaToken)return;mediaState.error='تعذرت قراءة هذا الملف في المتصفح. جرّب صيغة أخرى (JPG أو PNG للصورة، MP4 للفيديو).';mediaState.ready=false;}
+ renderMediaPreview();
+}
+function seekTo(v,t){
+ return new Promise(res=>{
+  let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(to);v.removeEventListener('seeked',ok1);res(ok)};
+  const ok1=()=>fin(true);const to=setTimeout(()=>fin(false),5000);
+  v.addEventListener('seeked',ok1);
+  try{v.currentTime=t}catch(e){fin(false)}
+ });
+}
+function grabFrame(v){
+ const c=document.createElement('canvas');c.width=64;c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(v,0,0,64,64);const d=ctx.getImageData(0,0,64,64).data;const g=new Float32Array(64*64);
+ for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+ return g;
+}
+async function detectStaticVideo(v,dur){
+ if(!isFinite(dur)||dur<=0.5)return{checked:false};
+ try{
+  await new Promise((res,rej)=>{if(v.readyState>=2)return res();const to=setTimeout(()=>rej(new Error('t')),8000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('e'))};v.load();});
+  const frames=[];
+  for(const p of [0.15,0.6,0.9]){const ok=await seekTo(v,Math.min(dur*p,Math.max(0,dur-0.05)));if(ok)frames.push(grabFrame(v));}
+  if(frames.length<2)return{checked:false};
+  // نسبة البكسلات التي تغيّرت بوضوح (أكثر من 12 درجة) بين أي لقطتين
+  let maxChanged=0,maxDiff=0;
+  for(let a=0;a<frames.length;a++)for(let b=a+1;b<frames.length;b++){let s=0,c=0;for(let i=0;i<frames[a].length;i++){const d=Math.abs(frames[a][i]-frames[b][i]);s+=d;if(d>12)c++;}maxDiff=Math.max(maxDiff,s/frames[a].length);maxChanged=Math.max(maxChanged,c/frames[a].length);}
+  return{checked:true,diff:maxDiff,changed:maxChanged,isStatic:maxChanged<0.01&&maxDiff<3};
+ }catch(e){return{checked:false}}
+}
+function analyzeMedia(m,text){
+ const good=[],bad=[],changes=[],facts=[];let delta=0;
+ if(!m||!m.ready)return null;
+ const w=m.width,h=m.height,r=h?w/h:0,longest=Math.max(w,h),shortest=Math.min(w,h),rn=ratioName(w,h);
+ facts.push({k:'الأبعاد',v:`${w}×${h} بكسل`,ltr:true},{k:'نسبة الأبعاد',v:(rn?rn+' — ':'')+'العرض إلى الارتفاع '+fmtRatio(r),ltr:true},{k:'حجم الملف',v:fmtSize(m.size)});
+ if(m.kind==='image'){
+  if(longest<600){delta-=6;bad.push(`دقة الصورة منخفضة (الضلع الأطول ${longest} بكسل، أقل من 600). استخدم صورة أوضح حتى لا تظهر مشوّشة في خلاصة إكس.`);changes.push({p:2,part:'دقة الصورة',tip:'استبدلها بصورة ضلعها الأطول 1080 بكسل أو أكثر.'})}
+  else if(longest>=1080){delta+=4;good.push(`الصورة عالية الدقة (الضلع الأطول ${longest} بكسل، 1080 أو أكثر).`)}
+  else good.push(`دقة الصورة مقبولة (الضلع الأطول ${longest} بكسل). الأفضل 1080 بكسل أو أكثر.`);
+ }else{
+  facts.push({k:'المدة',v:isFinite(m.duration)?m.duration.toFixed(1)+' ثانية':'غير معروفة'});
+  if(shortest>=720){delta+=4;good.push(`الفيديو عالي الدقة (${shortest}p أو أكثر).`)}
+  else if(shortest<480){delta-=6;bad.push(`دقة الفيديو منخفضة (${shortest}p، أقل من 480p). صدّره بدقة 720p أو 1080p.`);changes.push({p:2,part:'دقة الفيديو',tip:'أعد تصدير الفيديو بدقة 720p أو 1080p.'})}
+  else good.push(`دقة الفيديو ${shortest}p؛ مقبولة، والأفضل 720p أو 1080p.`);
+  const d=m.duration;
+  if(isFinite(d)){
+   if(d<3){delta-=6;bad.push(`مدة الفيديو ${d.toFixed(1)} ثانية؛ أقل من 3 ثوانٍ وقصيرة جدًا حتى يكملها المشاهد.`)}
+   else if(d>140){delta-=5;bad.push(`مدة الفيديو ${Math.round(d)} ثانية؛ أطول من 140 ثانية، ويصعب أن يكمله أغلب المشاهدين في الخلاصة.`);changes.push({p:2,part:'مدة الفيديو',tip:'اختصره أو اختر منه أفضل مقطع بين 15 و60 ثانية.'})}
+   else if(d>=15&&d<=60){delta+=4;good.push(`مدة الفيديو ${d.toFixed(1)} ثانية؛ ضمن المدة الأنسب للخلاصة (15 إلى 60 ثانية).`)}
+   else good.push(`مدة الفيديو ${d.toFixed(1)} ثانية؛ مناسبة، والأنسب غالبًا بين 15 و60 ثانية.`);
+  }
+  const st=m.staticInfo;
+  if(st?.checked&&st.isStatic){delta-=10;bad.push(`يبدو الفيديو ثابتًا (تغيّر ${Math.round(st.changed*100)}% فقط من الصورة بين اللقطات): كأنه صورة ساكنة على شكل فيديو، وهذا يفقده ميزة الفيديو ويجعل المشاهد يمرّ بسرعة.`);changes.push({p:1,part:'الفيديو الثابت',tip:'أضف حركة حقيقية أو نصًا متحركًا، أو انشر الصورة كصورة عادية.'})}
+  else if(st?.checked)good.push(`الفيديو فيه حركة فعلية بين اللقطات (تغيّر ${Math.round(st.changed*100)}% من الصورة بين اللقطات)، وليس صورة ثابتة.`);
+  else bad.push('تعذرت مقارنة لقطات الفيديو في هذا المتصفح، فلم نفحص هل هو ثابت.');
+  if(!(st?.checked&&st.isStatic)){delta+=3;good.push('فيديو إكس الأصلي يحصل على دفعة في الخوارزمية (وزن post_video = 25 في الكود المفتوح المصدر).')}
+ }
+ if(r>2.5||(r>0&&r<0.4)){delta-=6;bad.push(`نسبة الأبعاد (${fmtRatio(r)}) طويلة أو عريضة بشكل حاد، وقد تُقص الوسائط بشكل سيئ في خلاصة الجوال.`);changes.push({p:2,part:'نسبة الأبعاد',tip:'استخدم 16:9 أو 1:1 أو 4:5 أو 3:4 حتى تظهر كاملة في الجوال.'})}
+ else if(rn&&['16:9','1:1','4:5','3:4'].includes(rn)){delta+=3;good.push(`نسبة الأبعاد ${rn} من النسب المثالية لخلاصة إكس.`)}
+ else good.push(`نسبة الأبعاد ${rn||fmtRatio(r)} ليست حادة، لكن 16:9 و1:1 و4:5 و3:4 تظهر أفضل في الخلاصة.`);
+ const len=xCharacterCount(text.trim());
+ if(len>140){delta-=3;bad.push(`النص طويل (${len} وحدة) مع ${m.kind==='image'?'صورة':'فيديو'}؛ اختصره حتى يفتح القارئ الوسائط ويبقى عليها.`)}
+ else good.push(`مع ${m.kind==='image'?'الصورة':'الفيديو'}، خلِّ نص التغريدة مختصرًا حتى يفتح القارئ الوسائط ويبقى عليها.`);
+ if($('mediaWatermark').checked){delta-=10;bad.push('توجد علامة مائية من منصة أخرى؛ العلامات المائية مثل TikTok أو Reels تضعف الوصول والثقة في المحتوى.');changes.push({p:1,part:'العلامة المائية',tip:'ارفع النسخة الأصلية بدون علامة مائية، أو أزل العلامة قبل النشر.'})}
+ return{kind:m.kind,good,bad,changes,facts,delta};
+}
+async function runAnalysis(audience,consume){
+ if(mediaState&&!mediaState.ready&&!mediaState.error){alert('انتظر لحظة حتى يكتمل فحص الصورة أو الفيديو.');return}
+ if(consume&&!await consumeAnalysis())return;
+ const r=analyzeTweet($('content').value,audience);
+ r.media=analyzeMedia(mediaState,$('content').value);
+ if(r.media){
+  r.score=Math.max(0,Math.min(100,r.score+r.media.delta));
+  r.good.push(...r.media.good);r.bad.push(...r.media.bad);
+  r.changes=[...r.media.changes,...r.changes].sort((a,b)=>a.p-b.p).slice(0,4);
+  if(r.media.bad.some(x=>/ثابتًا|علامة مائية/.test(x))){r.verdict='edit';r.reason='هناك ملاحظة على الوسائط تستحق التعديل قبل النشر.'}
+  else if(r.score<72){r.verdict='edit'}
+ }
+ renderAnalysis(r);
+}
+function setupMedia(){
+ const drop=$('mediaDrop'),inp=$('mediaInput');
+ drop.addEventListener('click',()=>inp.click());
+ drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}});
+ inp.addEventListener('change',()=>loadMediaFile(inp.files[0]));
+ ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+ ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+ drop.addEventListener('drop',e=>loadMediaFile(e.dataTransfer?.files?.[0]));
+ $('mediaWatermark').addEventListener('change',()=>{$('analysisOutput').innerHTML=''});
+}
+setupMedia();
 
 const now=new Date();$('date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 updateCounter();updateStats();renderPosts();renderCalendar();updateBackupNotice();
