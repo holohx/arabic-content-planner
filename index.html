@@ -100,6 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 .rules-note{margin-top:12px;border:1px dashed #42658b;border-radius:12px;padding:10px 12px;background:#0c1728;font-size:13.5px}
 .rules-note h4{margin:0 0 4px;font-size:15px}
 .rules-note ul{margin:4px 0 0;padding-right:20px}
+.embed-note{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:#2a2412;border:1px solid #7a6326;color:#ffe3a1;font-size:13.5px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -107,7 +108,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>خارج المألوف <span style="color:var(--cyan)">| Halo</span></h1><div class="subtitle">مدرّب خوارزمية إكس بالعربي</div></div></div>
  <p class="tagline">افحص تغريدتك قبل تنشرها.. واعرف وش تحبه الخوارزمية</p>
- <div class="algo-badge" id="algoBadge">⚙️ قواعد الفحص: تحديث 17 ديسمبر 2026<br><bdi dir="ltr">commit 309040d</bdi></div>
+ <div class="algo-badge" id="algoBadge">⚙️ قواعد الفحص: تحديث 18 ديسمبر 2026<br><bdi dir="ltr">commit 706805e</bdi></div>
 </header>
 
 <section class="auth-panel" id="authPanel">
@@ -153,7 +154,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
   <div id="mediaEmpty"><strong>اسحب الصورة أو الفيديو هنا، أو اضغط للاختيار</strong><span class="meta">الفحص يتم داخل متصفحك 100%، ولا يُرفع الملف لأي خادم.</span></div>
  </div>
  <div id="mediaPreview" class="media-preview media-hidden"></div>
- <label class="media-wm" for="mediaWatermark"><input type="checkbox" id="mediaWatermark"> <span>هل تحتوي الصورة/الفيديو على علامة مائية من منصة أخرى (مثل TikTok أو Reels)؟</span></label>
+ <label class="media-wm" for="mediaWatermark"><input type="checkbox" id="mediaWatermark"> <span>هل تحتوي الصورة/الفيديو على علامة مائية من منصة أخرى (مثل TikTok أو CapCut أو Reels)؟</span></label>
 </div>
 <div style="margin:10px 0"><label>👥 الجمهور المستهدف</label>
 <div class="audience-wrap"><label class="audience-option"><input type="radio" name="audience" value="followers" checked> متابعيني</label><label class="audience-option"><input type="radio" name="audience" value="new"> ناس جدد</label></div>
@@ -558,13 +559,15 @@ function renderAnalysis(r){
  <h4>🛠️ وش تعدّل؟</h4><ol class="changes">${r.changes.map(c=>`<li><b>${esc(c.part)}:</b> ${esc(c.tip)}</li>`).join('')}</ol>
  ${r.good.length?'<h4 class="positive">✓ نقاط إيجابية</h4><ul>'+r.good.map(x=>`<li class="positive">${esc(x)}</li>`).join('')+'</ul>':''}
  ${r.bad.length?'<h4 class="negative">! ملاحظات</h4><ul>'+r.bad.map(x=>`<li class="negative">${esc(x)}</li>`).join('')+'</ul>':''}
- ${r.media?`<div class="media-report"><h4>${r.media.kind==='image'?'🖼️ فحص الصورة':'🎬 فحص الفيديو'} <small class="meta">(داخل متصفحك)</small></h4><div class="media-facts">${r.media.facts.map(f=>`<div class="media-fact"><span>${esc(f.k)}</span><b>${f.ltr?ltr(f.v):esc(f.v)}</b></div>`).join('')}</div><div class="meta">أثر الوسائط على المؤشر: <b dir="ltr">${r.media.delta>0?'+':''}${r.media.delta}</b></div><ul>${r.media.good.map(x=>`<li class="positive">✓ ${esc(x)}</li>`).join('')}${r.media.bad.map(x=>`<li class="negative">! ${esc(x)}</li>`).join('')}</ul></div>`:''}
- <div class="rules-note"><h4>⚙️ قواعد تحديث 17 ديسمبر 2026</h4><div class="meta"><bdi dir="ltr">commit 309040d</bdi></div><ul>
+ ${r.media?`<div class="media-report"><h4>${r.media.kind==='image'?'🖼️ فحص الصورة':'🎬 فحص الفيديو'} <small class="meta">(داخل متصفحك)</small></h4><div class="media-facts">${r.media.facts.map(f=>`<div class="media-fact"><span>${esc(f.k)}</span><b>${f.ltr?ltr(f.v):esc(f.v)}</b></div>`).join('')}</div><div class="meta">أثر الوسائط على المؤشر: <b dir="ltr">${r.media.delta>0?'+':''}${r.media.delta}</b></div><ul>${r.media.good.map(x=>`<li class="positive">✓ ${esc(x)}</li>`).join('')}${r.media.bad.map(x=>`<li class="negative">! ${esc(x)}</li>`).join('')}</ul>${r.media.kind==='video'?'<p class="embed-note">🎬 <b>تحديث 18 ديسمبر 2026:</b> لصق أو تضمين فيديو من تغريدة أخرى لم يعد يتجاوز فحوصات الجودة؛ الفيديو المضمّن يرث نفس وسوم الفيديو المرفوع مباشرة: العلامة المائية من تطبيق خارجي (مثل TikTok أو CapCut أو Reels)، والدقة المنخفضة، والفيديو الثابت أو شبه الثابت. تأكد أن الفيديو الأصلي نظيف وعالي الدقة وفيه حركة.</p>':''}</div>`:''}
+ <div class="rules-note"><h4>⚙️ قواعد تحديث 18 ديسمبر 2026</h4><div class="meta"><bdi dir="ltr">commit 706805e</bdi></div><ul>
  <li class="${r.rules.futureGood?'positive':'negative'}">${r.rules.futureGood?'✓':'!'} إشارة البقاء 5 دقائق بعد التغريدة (FutureTime5mWeight = 0.000225/ثانية): ${r.rules.futureGood?'التغريدة فيها ما يشد القارئ يكمّل في إكس.':'تحتاج سؤالًا أو فضولًا أو قيمة تخلّي القارئ يكمّل.'}</li>
  <li class="${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'negative':'positive'}">${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'!':'✓'} تصنيفات السبام الخمسة (PlatformManipulation، ReplyMentionSpam، LinkSpam، QuoteSpam، RetweetSpam): ${(r.rules.bait||r.rules.rtbeg||r.rules.mentions>=3||r.rules.urls)?'يوجد نمط قد يُصنَّف ضمنها؛ راجع الملاحظات.':'لا يوجد نمط ظاهر منها في النص.'}</li>
  <li class="${r.rules.bmbeg?'negative':'neutral'}">${r.rules.bmbeg?'!':'•'} وزن الحفظ = 0: ${r.rules.bmbeg?'احذف طلب الحفظ.':'لا تطلب حفظ التغريدة.'}</li>
+ <li class="neutral">• تحديث 18 ديسمبر: دفعة استكشاف المنشورات الأصلية الجديدة (PostUnexploredWeight) ارتفعت من 0.015 إلى 0.02، أي أقوى بنسبة <bdi dir="ltr">+33%</bdi>. البداية بافتتاحية قوية ووسائط نظيفة صارت تفيدك أكثر في أول ظهور للتغريدة.</li>
+ <li class="neutral">• تحديث 18 ديسمبر: الفيديو المضمّن أو الملصوق من تغريدة أخرى صار يرث نفس وسوم جودة الفيديو المرفوع مباشرة (with_video_quality_of): العلامة المائية من تطبيق خارجي، والدقة المنخفضة، والفيديو الثابت أو شبه الثابت.</li>
  </ul></div>
- <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (تحديث 17 ديسمبر 2026، الإصدار 309040d)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
+ <p class="meta">الأوزان مأخوذة من كود خوارزمية X المفتوح المصدر (آخر تحديث 18 ديسمبر 2026، الإصدار 706805e)، والتقييم تقديري يساعدك قبل النشر ولا يضمن الانتشار.</p></div>`;
 }
 $('analyzeBtn').addEventListener('click',async()=>{if(!$('content').value.trim()){alert('اكتب نص التغريدة أولًا.');return;}const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';await runAnalysis(a,true);});
 $('exampleBtn').addEventListener('click',()=>{$('content').value='ليش بعض التغريدات تنتشر رغم أنها قصيرة؟\nالسر مو في طول النص؛ في فكرة واضحة تبدأ بتناقض، وتقدم معلومة جديدة، وتنتهي بسؤال يفتح نقاشًا حقيقيًا.\nوش أكثر افتتاحية تخليك توقف وتكمل القراءة؟';updateCounter();const a=document.querySelector('input[name="audience"]:checked')?.value||'followers';runAnalysis(a,false);});
