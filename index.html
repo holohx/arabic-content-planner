@@ -377,7 +377,7 @@ async function handleAuth(action) {
     let result;
     if (action==='signup') {
       if (password.length<6) { authMessage('كلمة المرور يجب أن تكون 6 أحرف على الأقل.','error'); return; }
-      result=await db.auth.signUp({email,password,options:{emailRedirectTo:'https://holohx.github.io/arabic-content-planner/'}});
+      result=await db.auth.signUp({email,password,options:{emailRedirectTo:'https://holohx.com/'}});
       if (result.error) throw result.error;
       // عند تفعيل تأكيد البريد، يرجع Supabase مستخدمًا وهميًا بدون هويات إذا كان البريد مسجلًا من قبل.
       if (!result.data.session && Array.isArray(result.data.user?.identities) && result.data.user.identities.length===0) {
@@ -389,7 +389,7 @@ async function handleAuth(action) {
       if (result.error) throw result.error;
       authMessage('تم تسجيل الدخول بنجاح.','ok');
     } else {
-      result=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://holohx.github.io/arabic-content-planner/'});
+      result=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://holohx.com/'});
       if (result.error) throw result.error;
       authMessage('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.','ok');
     }
