@@ -719,21 +719,21 @@ function ratioName(w,h){
  let best=null,bd=1;for(const [v,n] of c){const d=Math.abs(r-v)/v;if(d<bd){bd=d;best=n}}
  return bd<=0.04?best:null;
 }
-function clearMedia(){
+function clearMedia(keepInput){
  mediaToken++;
  if(mediaState?.url && mediaState.url.startsWith('blob:'))URL.revokeObjectURL(mediaState.url);
- mediaState=null;$('mediaInput').value='';
+ mediaState=null;if(!keepInput)$('mediaInput').value='';
  $('mediaPreview').innerHTML='';$('mediaPreview').classList.add('media-hidden');
  $('mediaDrop').classList.remove('media-hidden');$('mediaWatermark').checked=false;
  $('analysisOutput').innerHTML='';
 }
 function renderMediaPreview(){
  const m=mediaState;if(!m)return;
- const el=m.kind==='image'?(m.url?`<img src="${m.url}" alt="معاينة الصورة">`:`<div class="meta">⏳ جارٍ قراءة الصورة…</div>`):`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
+ const el=m.kind==='image'?(m.url?`<img src="${m.url}" alt="معاينة الصورة">`:`<div class="meta">${m.error?'⚠️ تعذرت المعاينة':'⏳ جارٍ قراءة الصورة…'}</div>`):`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
  const dims=m.error?'':(m.ready?`الأبعاد ${ltr(m.width+'×'+m.height)} بكسل<br>الحجم ${esc(fmtSize(m.size))}${m.kind==='video'&&isFinite(m.duration)?'<br>المدة '+esc(m.duration.toFixed(1))+' ثانية':''}`:'جارٍ قراءة الملف…');
  $('mediaPreview').innerHTML=el+`<div class="media-info"><div><b>${m.kind==='image'?'🖼️ صورة':'🎬 فيديو'}</b> <bdi class="media-name" dir="ltr">${esc(m.name)}</bdi></div><div>${m.error?esc(m.error):dims}</div><button type="button" class="danger" id="removeMediaBtn">✕ إزالة الوسائط</button></div>`;
  $('mediaPreview').classList.remove('media-hidden');$('mediaDrop').classList.add('media-hidden');
- $('removeMediaBtn').addEventListener('click',clearMedia);
+ $('removeMediaBtn').addEventListener('click',()=>clearMedia(false));
 }
 function readAsDataUrl(file){
  return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('read'));fr.readAsDataURL(file);});
@@ -762,7 +762,7 @@ async function loadMediaFile(file){
  if(!file)return;
  const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':(/\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(file.name)?'image':/\.(mp4|mov|webm|m4v|mkv|avi|3gp)$/i.test(file.name)?'video':null);
  if(!kind){alert('اختر ملف صورة أو فيديو فقط.');return}
- clearMedia();
+ clearMedia(true);
  const token=mediaToken;
  if(!file.size){
   mediaState={kind,file,name:file.name,size:0,url:'',ready:false,error:'هذا الملف فارغ (0 بايت). أعد حفظه على جهازك ثم جرّب مرة أخرى.'};
