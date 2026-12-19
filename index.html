@@ -721,7 +721,7 @@ function ratioName(w,h){
 }
 function clearMedia(){
  mediaToken++;
- if(mediaState?.url)URL.revokeObjectURL(mediaState.url);
+ if(mediaState?.url && mediaState.url.startsWith('blob:'))URL.revokeObjectURL(mediaState.url);
  mediaState=null;$('mediaInput').value='';
  $('mediaPreview').innerHTML='';$('mediaPreview').classList.add('media-hidden');
  $('mediaDrop').classList.remove('media-hidden');$('mediaWatermark').checked=false;
@@ -729,35 +729,93 @@ function clearMedia(){
 }
 function renderMediaPreview(){
  const m=mediaState;if(!m)return;
- const el=m.kind==='image'?`<img src="${m.url}" alt="معاينة الصورة">`:`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
+ const el=m.kind==='image'?(m.url?`<img src="${m.url}" alt="معاينة الصورة">`:`<div class="meta">⏳ جارٍ قراءة الصورة…</div>`):`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
  const dims=m.error?'':(m.ready?`الأبعاد ${ltr(m.width+'×'+m.height)} بكسل<br>الحجم ${esc(fmtSize(m.size))}${m.kind==='video'&&isFinite(m.duration)?'<br>المدة '+esc(m.duration.toFixed(1))+' ثانية':''}`:'جارٍ قراءة الملف…');
  $('mediaPreview').innerHTML=el+`<div class="media-info"><div><b>${m.kind==='image'?'🖼️ صورة':'🎬 فيديو'}</b> <bdi class="media-name" dir="ltr">${esc(m.name)}</bdi></div><div>${m.error?esc(m.error):dims}</div><button type="button" class="danger" id="removeMediaBtn">✕ إزالة الوسائط</button></div>`;
  $('mediaPreview').classList.remove('media-hidden');$('mediaDrop').classList.add('media-hidden');
  $('removeMediaBtn').addEventListener('click',clearMedia);
 }
+function readAsDataUrl(file){
+ return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('read'));fr.readAsDataURL(file);});
+}
+function loadImageDims(src){
+ return new Promise((res,rej)=>{
+  const img=new Image();
+  const to=setTimeout(()=>rej(new Error('timeout')),15000);
+  img.onload=()=>{clearTimeout(to);if(img.naturalWidth>0&&img.naturalHeight>0)res({w:img.naturalWidth,h:img.naturalHeight});else rej(new Error('empty'));};
+  img.onerror=()=>{clearTimeout(to);rej(new Error('img'));};
+  img.src=src;
+ });
+}
+function loadVideoMeta(v){
+ return new Promise((res,rej)=>{
+  let done=false;
+  const fin=(ok,err)=>{if(done)return;done=true;clearTimeout(to);v.onloadedmetadata=v.onloadeddata=v.oncanplay=v.onerror=null;ok?res():rej(err);};
+  const to=setTimeout(()=>fin(false,new Error('timeout')),20000);
+  const ok=()=>{if(v.videoWidth>0&&v.videoHeight>0)fin(true);};
+  v.onloadedmetadata=ok;v.onloadeddata=ok;v.oncanplay=ok;
+  v.onerror=()=>fin(false,new Error('decode'));
+  try{v.load();}catch(_){}
+ });
+}
 async function loadMediaFile(file){
  if(!file)return;
- const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':(/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(file.name)?'image':/\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(file.name)?'video':null);
+ const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':(/\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(file.name)?'image':/\.(mp4|mov|webm|m4v|mkv|avi|3gp)$/i.test(file.name)?'video':null);
  if(!kind){alert('اختر ملف صورة أو فيديو فقط.');return}
  clearMedia();
  const token=mediaToken;
- mediaState={kind,file,name:file.name,size:file.size,url:URL.createObjectURL(file),ready:false,error:''};
+ if(!file.size){
+  mediaState={kind,file,name:file.name,size:0,url:'',ready:false,error:'هذا الملف فارغ (0 بايت). أعد حفظه على جهازك ثم جرّب مرة أخرى.'};
+  renderMediaPreview();return;
+ }
+ const initUrl=kind==='video'?URL.createObjectURL(file):'';
+ mediaState={kind,file,name:file.name,size:file.size,url:initUrl,ready:false,error:''};
  renderMediaPreview();
  try{
   if(kind==='image'){
-   const img=new Image();img.src=mediaState.url;await img.decode();
+   let loaded=null,bestUrl='';
+   // 1) FileReader DataURL — الأكثر ثباتًا على متصفحات أندرويد وiOS
+   try{
+    const dataUrl=await readAsDataUrl(file);
+    if(token!==mediaToken)return;
+    loaded=await loadImageDims(dataUrl);
+    bestUrl=dataUrl;
+   }catch(_){}
+   // 2) بديل Blob URL مع onload
+   if(!loaded){
+    const blobUrl=URL.createObjectURL(file);
+    try{
+     loaded=await loadImageDims(blobUrl);
+     bestUrl=blobUrl;
+    }catch(_){URL.revokeObjectURL(blobUrl);}
+   }
+   // 3) بديل createImageBitmap (للصور الحديثة أو صيغ الجوال)
+   if(!loaded && typeof createImageBitmap==='function'){
+    try{
+     const bmp=await createImageBitmap(file);
+     loaded={w:bmp.width,h:bmp.height};
+     const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
+     c.getContext('2d').drawImage(bmp,0,0);bmp.close?.();
+     bestUrl=c.toDataURL('image/jpeg',0.9);
+    }catch(_){}
+   }
    if(token!==mediaToken)return;
-   Object.assign(mediaState,{width:img.naturalWidth,height:img.naturalHeight,ready:true});
+   if(!loaded)throw new Error('decode');
+   mediaState.url=bestUrl;
+   Object.assign(mediaState,{width:loaded.w,height:loaded.h,ready:true});
   }else{
-   const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;v.src=mediaState.url;
-   await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('timeout')),15000);v.onloadedmetadata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('decode'))}});
+   const v=document.createElement('video');
+   v.preload='metadata';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=mediaState.url;
+   await loadVideoMeta(v);
    if(token!==mediaToken)return;
    Object.assign(mediaState,{width:v.videoWidth,height:v.videoHeight,duration:v.duration,ready:true});
-   const st=await detectStaticVideo(v,v.duration);
-   if(token!==mediaToken)return;
-   mediaState.staticInfo=st;
+   try{
+    const st=await detectStaticVideo(v,v.duration);
+    if(token!==mediaToken)return;
+    mediaState.staticInfo=st;
+   }catch(_){mediaState.staticInfo={checked:false};}
   }
- }catch(e){if(token!==mediaToken)return;mediaState.error='تعذرت قراءة هذا الملف في المتصفح. جرّب صيغة أخرى (JPG أو PNG للصورة، MP4 للفيديو).';mediaState.ready=false;}
+ }catch(e){if(token!==mediaToken)return;mediaState.error='تعذرت قراءة هذا الملف في المتصفح. جرّب حفظه بصيغة JPG أو PNG للصور، أو MP4 للفيديو، ثم أعد رفعه.';mediaState.ready=false;}
  renderMediaPreview();
 }
 function seekTo(v,t){
