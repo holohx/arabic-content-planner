@@ -91,6 +91,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
 .media-drop strong{display:block;font-size:15px;color:#dcecff}
 .media-preview{display:flex;gap:12px;align-items:center;text-align:right;flex-wrap:wrap;margin-top:10px;background:#0c1627;border:1px solid var(--line);border-radius:13px;padding:10px}
 .media-preview img,.media-preview video{width:120px;max-width:40%;max-height:120px;border-radius:10px;background:#000;object-fit:contain;flex:none}
+.video-fallback{width:120px;max-width:40%;min-height:96px;border-radius:10px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;background:linear-gradient(160deg,#13294a,#0c1a2e);border:1px solid #2f5a8a;color:#dcecff;text-align:center;font-size:12px;line-height:1.6;font-weight:700}
+.video-fallback .vf-icon{font-size:28px;line-height:1}
 .media-info{flex:1;min-width:150px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .media-info b{color:#dcecff;font-size:14px;margin-left:6px}.media-name{display:inline-block;max-width:100%;color:#dcecff;font-weight:700;overflow-wrap:anywhere;unicode-bidi:isolate}
 .media-info .danger{padding:6px 11px;font-size:13px;margin-top:6px}
@@ -729,7 +731,7 @@ function clearMedia(keepInput){
 }
 function renderMediaPreview(){
  const m=mediaState;if(!m)return;
- const el=m.kind==='image'?(m.url?`<img src="${m.url}" alt="معاينة الصورة">`:`<div class="meta">${m.error?'⚠️ تعذرت المعاينة':'⏳ جارٍ قراءة الصورة…'}</div>`):`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`;
+ const el=m.kind==='image'?(m.url?`<img src="${m.url}" alt="معاينة الصورة">`:`<div class="meta">${m.error?'⚠️ تعذرت المعاينة':'⏳ جارٍ قراءة الصورة…'}</div>`):(m.previewFallback?`<div class="video-fallback"><span class="vf-icon">🎬</span><span>تمّت قراءة بيانات الفيديو بنجاح</span></div>`:`<video src="${m.url}" muted playsinline preload="metadata" controls></video>`);
  const dims=m.error?'':(m.ready?`الأبعاد ${ltr(m.width+'×'+m.height)} بكسل<br>الحجم ${esc(fmtSize(m.size))}${m.kind==='video'&&isFinite(m.duration)?'<br>المدة '+esc(m.duration.toFixed(1))+' ثانية':''}`:'جارٍ قراءة الملف…');
  $('mediaPreview').innerHTML=el+`<div class="media-info"><div><b>${m.kind==='image'?'🖼️ صورة':'🎬 فيديو'}</b> <bdi class="media-name" dir="ltr">${esc(m.name)}</bdi></div><div>${m.error?esc(m.error):dims}</div><button type="button" class="danger" id="removeMediaBtn">✕ إزالة الوسائط</button></div>`;
  $('mediaPreview').classList.remove('media-hidden');$('mediaDrop').classList.add('media-hidden');
@@ -751,12 +753,100 @@ function loadVideoMeta(v){
  return new Promise((res,rej)=>{
   let done=false;
   const fin=(ok,err)=>{if(done)return;done=true;clearTimeout(to);v.onloadedmetadata=v.onloadeddata=v.oncanplay=v.onerror=null;ok?res():rej(err);};
-  const to=setTimeout(()=>fin(false,new Error('timeout')),20000);
+  const to=setTimeout(()=>fin(false,new Error('timeout')),8000);
   const ok=()=>{if(v.videoWidth>0&&v.videoHeight>0)fin(true);};
   v.onloadedmetadata=ok;v.onloadeddata=ok;v.oncanplay=ok;
   v.onerror=()=>fin(false,new Error('decode'));
   try{v.load();}catch(_){}
  });
+}
+// قراءة أبعاد ومدة فيديو MP4/MOV مباشرة من بنية الملف (بدون مشغّل المتصفح) — بديل ثابت على أندرويد
+async function parseMp4Meta(file){
+ try{
+  if(!file||typeof file.slice!=='function'||!file.size)return null;
+  const total=file.size;
+  const rd=async(a,b)=>{const buf=await file.slice(a,Math.min(b,total)).arrayBuffer();return new DataView(buf);};
+  const fourcc=(dv,o)=>String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
+  const u64=(dv,o)=>dv.getUint32(o)*4294967296+dv.getUint32(o+4);
+  // 1) المرور على الصناديق الرئيسية واحدًا واحدًا بقراءة الترويسة فقط (16 بايت)
+  let off=0,moovStart=-1,moovEnd=-1,guard=0;
+  while(off+8<=total&&guard++<100000){
+   const h=await rd(off,off+16);
+   if(h.byteLength<8)break;
+   let size=h.getUint32(0),hdr=8;
+   const type=fourcc(h,4);
+   if(size===1){if(h.byteLength<16)break;size=u64(h,8);hdr=16;}
+   else if(size===0){size=total-off;}
+   if(size<hdr||off+size>total)break;
+   if(type==='moov'){moovStart=off+hdr;moovEnd=off+size;break;}
+   off+=size;
+  }
+  if(moovStart<0)return null;
+  // 2) قراءة moov فقط (بحد أقصى 16 ميجابايت)
+  const dv=await rd(moovStart,Math.min(moovEnd,moovStart+16*1024*1024));
+  const end=dv.byteLength;
+  const boxes=(s,e)=>{
+   const out=[];let p=s,g=0;
+   while(p+8<=e&&g++<100000){
+    let size=dv.getUint32(p),hdr=8;const type=fourcc(dv,p+4);
+    if(size===1){if(p+16>e)break;size=u64(dv,p+8);hdr=16;}
+    else if(size===0){size=e-p;}
+    if(size<hdr)break;
+    const be=Math.min(p+size,e);
+    out.push({type,start:p+hdr,end:be});
+    if(p+size>e)break;
+    p+=size;
+   }
+   return out;
+  };
+  let mvhdDur=NaN;
+  const tracks=[];
+  for(const b of boxes(0,end)){
+   if(b.type==='mvhd'&&b.start+20<=b.end){
+    const ver=dv.getUint8(b.start);
+    let ts,du;
+    if(ver===1){if(b.start+32>b.end)continue;ts=dv.getUint32(b.start+20);du=u64(dv,b.start+24);}
+    else{ts=dv.getUint32(b.start+12);du=dv.getUint32(b.start+16);if(du===0xFFFFFFFF)du=NaN;}
+    if(ts>0&&du>0)mvhdDur=du/ts;
+   }else if(b.type==='trak'){
+    const t={handler:'',w:0,h:0,rot:false,dur:NaN};
+    for(const c of boxes(b.start,b.end)){
+     if(c.type==='tkhd'&&c.start+4<=c.end){
+      const ver=dv.getUint8(c.start);
+      const mOff=c.start+(ver===1?52:40);
+      if(mOff+44>c.end)continue;
+      const fx=i=>dv.getInt32(mOff+i*4)/65536;
+      const a=fx(0),bb=fx(1),cc=fx(3),d=fx(4);
+      // دوران 90° أو 270°: القطر الرئيسي صفر والقطر الثانوي غير صفري
+      t.rot=(Math.abs(a)<0.01&&Math.abs(d)<0.01&&(Math.abs(bb)>0.01||Math.abs(cc)>0.01));
+      t.w=dv.getUint32(mOff+36)/65536;
+      t.h=dv.getUint32(mOff+40)/65536;
+     }else if(c.type==='mdia'){
+      for(const m of boxes(c.start,c.end)){
+       if(m.type==='hdlr'&&m.start+12<=m.end)t.handler=fourcc(dv,m.start+8);
+       else if(m.type==='mdhd'&&m.start+20<=m.end){
+        const ver=dv.getUint8(m.start);
+        let ts,du;
+        if(ver===1){if(m.start+32>m.end)continue;ts=dv.getUint32(m.start+20);du=u64(dv,m.start+24);}
+        else{ts=dv.getUint32(m.start+12);du=dv.getUint32(m.start+16);}
+        if(ts>0&&du>0)t.dur=du/ts;
+       }
+      }
+     }
+    }
+    tracks.push(t);
+   }
+  }
+  const vids=tracks.filter(t=>t.handler==='vide'||(!t.handler&&t.w>0&&t.h>0));
+  const pick=(vids.length?vids:tracks).find(t=>t.w>0&&t.h>0);
+  if(!pick)return null;
+  let w=pick.w,h=pick.h;
+  if(pick.rot){const tmp=w;w=h;h=tmp;}
+  w=Math.round(w);h=Math.round(h);
+  if(!(w>0&&h>0))return null;
+  let duration=isFinite(mvhdDur)&&mvhdDur>0?mvhdDur:(isFinite(pick.dur)?pick.dur:NaN);
+  return{width:w,height:h,duration,rotated:pick.rot};
+ }catch(e){return null;}
 }
 async function loadMediaFile(file){
  if(!file)return;
@@ -804,16 +894,38 @@ async function loadMediaFile(file){
    mediaState.url=bestUrl;
    Object.assign(mediaState,{width:loaded.w,height:loaded.h,ready:true});
   }else{
+   let metaOk=false;
    const v=document.createElement('video');
-   v.preload='metadata';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=mediaState.url;
-   await loadVideoMeta(v);
-   if(token!==mediaToken)return;
-   Object.assign(mediaState,{width:v.videoWidth,height:v.videoHeight,duration:v.duration,ready:true});
    try{
-    const st=await detectStaticVideo(v,v.duration);
+    v.preload='metadata';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
+    // بعض متصفحات أندرويد لا تحمّل بيانات عنصر فيديو غير مرفق بالصفحة
+    v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(v);
+    v.src=mediaState.url;
+    try{
+     await loadVideoMeta(v);
+     if(token!==mediaToken)return;
+     if(v.videoWidth>0&&v.videoHeight>0){
+      Object.assign(mediaState,{width:v.videoWidth,height:v.videoHeight,duration:v.duration,ready:true});
+      metaOk=true;
+      try{
+       const st=await detectStaticVideo(v,v.duration);
+       if(token!==mediaToken)return;
+       mediaState.staticInfo=st;
+      }catch(_){mediaState.staticInfo={checked:false};}
+     }
+    }catch(_){}
+   }catch(_){}
+   finally{try{v.removeAttribute('src');v.load();}catch(_){}try{v.remove();}catch(_){}}
+   if(token!==mediaToken)return;
+   if(!metaOk){
+    // بديل: قراءة أبعاد ومدة الفيديو من بنية ملف MP4/MOV نفسها
+    const pm=await parseMp4Meta(file);
     if(token!==mediaToken)return;
-    mediaState.staticInfo=st;
-   }catch(_){mediaState.staticInfo={checked:false};}
+    if(pm&&pm.width>0&&pm.height>0){
+     Object.assign(mediaState,{width:pm.width,height:pm.height,duration:pm.duration,ready:true,previewFallback:true,staticInfo:{checked:false}});
+    }else throw new Error('decode');
+   }
   }
  }catch(e){if(token!==mediaToken)return;mediaState.error='تعذرت قراءة هذا الملف في المتصفح. جرّب حفظه بصيغة JPG أو PNG للصور، أو MP4 للفيديو، ثم أعد رفعه.';mediaState.ready=false;}
  renderMediaPreview();
