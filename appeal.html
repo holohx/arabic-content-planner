@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد التماسات X الاحترافي | Halo</title>
+<meta name="description" content="أداة مجانية من Halo لصياغة التماس إنجليزي احترافي لمراجعة إيقاف أو قفل أو تقييد أرباح أو وصول حساب X، مع خطوات التقديم الرسمية وتنبيهات الأمان.">
+<style>
+  :root{
+    --bg:#060b1a; --bg2:#0a1430; --card:#0f1b3e; --card2:#0c1734;
+    --gold:#e8b64c; --gold2:#f6d47e; --gold-dim:rgba(232,182,76,.14);
+    --text:#f5f2e9; --muted:#aab6d4; --border:rgba(232,182,76,.3);
+    --ok:#57d38d; --bad:#ff7a7a; --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--text);
+    background:
+      radial-gradient(1000px 520px at 85% -10%, rgba(232,182,76,.18), transparent 60%),
+      radial-gradient(900px 650px at 0% 110%, rgba(46,90,200,.28), transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100vh; padding:34px 16px 52px;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  .ring{
+    width:72px;height:72px;margin:0 auto 14px;border-radius:50%;
+    border:6px solid var(--gold);
+    box-shadow:0 0 34px rgba(232,182,76,.5), inset 0 0 20px rgba(232,182,76,.3);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 24px rgba(232,182,76,.4),inset 0 0 16px rgba(232,182,76,.25)}50%{box-shadow:0 0 44px rgba(232,182,76,.65),inset 0 0 24px rgba(232,182,76,.4)}}
+  h1{margin:0;font-size:clamp(27px,5.4vw,42px);letter-spacing:.2px}
+  h1 .gold{color:var(--gold)}
+  .sub{color:var(--muted);margin:10px auto 0;font-size:16.5px;line-height:1.9;max-width:680px}
+  .badges{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .badge{
+    font-size:13.5px;font-weight:700;color:var(--gold2);
+    border:1px solid var(--border);background:var(--gold-dim);
+    padding:7px 14px;border-radius:999px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:26px; box-shadow:0 20px 55px rgba(0,0,0,.5); margin-bottom:20px;
+  }
+  .card h2{margin:0 0 16px;font-size:20px}
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:50%;margin-inline-end:9px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;font-size:16px;vertical-align:-6px;
+  }
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  @media(max-width:640px){.types{grid-template-columns:1fr}}
+  .type{
+    text-align:start;padding:17px;border-radius:16px;cursor:pointer;width:100%;
+    border:1px solid rgba(255,255,255,.15);background:rgba(4,9,24,.55);color:var(--text);
+    font-family:inherit;transition:.15s;
+  }
+  .type:hover{border-color:var(--gold)}
+  .type.active{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 3px rgba(232,182,76,.16)}
+  .type .t{font-size:17px;font-weight:800;display:block;margin-bottom:5px}
+  .type .d{font-size:13.5px;color:var(--muted);line-height:1.75;display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-weight:700;margin-bottom:7px;font-size:15px}
+  label .opt{color:var(--muted);font-weight:400;font-size:13px}
+  input,select,textarea{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(4,9,24,.65);color:var(--text);font-size:16px;font-family:inherit;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,182,76,.18)}
+  textarea{resize:vertical;min-height:74px}
+  .ltr{direction:ltr;text-align:left}
+  .field{margin-bottom:16px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.8;margin-top:6px}
+  .tones{display:flex;gap:10px;flex-wrap:wrap}
+  .tone{
+    flex:1;min-width:150px;text-align:center;padding:12px 8px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.16);background:rgba(4,9,24,.5);color:var(--muted);
+    font-weight:700;transition:.15s;user-select:none;font-family:inherit;font-size:15px;
+  }
+  .tone.active{border-color:var(--gold);color:var(--gold2);background:var(--gold-dim)}
+  .check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400;line-height:1.8}
+  .check input{width:20px;height:20px;margin-top:4px;accent-color:var(--gold);flex:none}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  button{font-family:inherit;font-size:17px;font-weight:800;border:none;border-radius:14px;padding:14px 26px;cursor:pointer;transition:.15s}
+  .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;flex:1;min-width:200px}
+  .btn-gold:hover{filter:brightness(1.07)}
+  .btn-ghost{background:transparent;color:var(--gold2);border:1px solid var(--border);font-size:15.5px}
+  .btn-ghost:hover{background:var(--gold-dim)}
+  #outputCard{display:none}
+  #appealText{
+    direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.8;font-size:16px;
+    background:rgba(4,9,24,.72);border:1px dashed var(--border);border-radius:14px;padding:20px;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:10px 2px 14px;flex-wrap:wrap;gap:8px}
+  #copied{color:var(--ok);font-weight:700;opacity:0;transition:.2s}
+  .steps{line-height:2.05;color:var(--muted);font-size:15px;margin:0;padding-inline-start:22px}
+  .steps b{color:var(--text)}
+  .steps code{direction:ltr;unicode-bidi:embed;color:var(--gold2);font-family:Consolas,monospace;font-size:13.5px}
+  a.official{
+    display:inline-block;margin-top:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#241a02;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:14px;font-size:16px;
+  }
+  a.official:hover{filter:brightness(1.07)}
+  .route-note{color:var(--muted);font-size:13.5px;line-height:1.85;margin-top:10px}
+  .warn{
+    border:1px solid rgba(255,122,122,.45);background:rgba(255,122,122,.08);border-radius:14px;
+    padding:15px 17px;color:#ffd9d9;line-height:1.95;font-size:14.5px;
+  }
+  .warn b{color:#fff}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.duo{grid-template-columns:1fr}}
+  .duo h3{margin:0 0 10px;font-size:16.5px}
+  .duo ul{margin:0;padding-inline-start:20px;line-height:2;color:var(--muted);font-size:14.5px}
+  .do h3{color:var(--ok)} .dont h3{color:var(--bad)}
+  footer{text-align:center;color:var(--muted);font-size:14px;margin-top:30px;line-height:1.95}
+  footer .brand{color:var(--gold2);font-weight:800}
+
+  /* ===== Halo Experience Layer ===== */
+  body{overflow-x:hidden}
+  .orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.5;will-change:transform}
+  .orb1{width:420px;height:420px;background:rgba(232,182,76,.20);top:-140px;inset-inline-start:-120px;animation:drift 14s ease-in-out infinite alternate}
+  .orb2{width:460px;height:460px;background:rgba(46,90,200,.26);bottom:-180px;inset-inline-end:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,36px) scale(1.12)}}
+  .wrap{position:relative;z-index:1}
+  .ring{position:relative}
+  .ring::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px dashed rgba(232,182,76,.45);animation:spin 16s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .card{transition:transform .35s ease,box-shadow .35s ease}
+  .reveal{opacity:0;transform:translateY(26px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .journey{margin:0 0 20px;padding:18px 20px 14px}
+  .journey-track{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:14px}
+  .journey-fill{height:100%;width:12%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 16px rgba(232,182,76,.7);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .journey-steps{display:flex;justify-content:space-between;gap:6px}
+  .jstep{flex:1;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;transition:.3s}
+  .jstep .dot{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(4,9,24,.7);color:var(--muted);font-size:15px;transition:.35s}
+  .jstep.on{color:var(--gold2)}
+  .jstep.on .dot{border-color:var(--gold);color:#241a02;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 18px rgba(232,182,76,.55);transform:scale(1.1)}
+  .type{position:relative;overflow:hidden}
+  .type::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(246,212,126,.16) 50%,transparent 70%);transform:translateX(120%);transition:transform .7s ease;pointer-events:none}
+  .type:hover::before,.type.active::before{transform:translateX(-120%)}
+  .type:hover{transform:translateY(-3px)}
+  .type .ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;margin-bottom:10px;background:var(--gold-dim);border:1px solid var(--border);color:var(--gold2)}
+  .type .ico svg{width:23px;height:23px}
+  .type.active .ico{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02}
+  .strength{margin:4px 0 18px;padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:rgba(4,9,24,.55)}
+  .strength-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .strength-head b{font-size:15.5px}
+  #strengthLabel{font-weight:800;color:var(--gold2);font-size:15px}
+  .meter{height:12px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  #strengthFill{height:100%;width:10%;border-radius:99px;background:linear-gradient(90deg,#c98a2d,var(--gold),#7be3a8);background-size:200% 100%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  #strengthTips{margin:10px 0 0;padding-inline-start:18px;color:var(--muted);font-size:13px;line-height:1.9}
+  .live{margin:0 0 18px;border:1px dashed var(--border);border-radius:16px;padding:16px 18px;background:rgba(4,9,24,.45)}
+  .live-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;color:var(--gold2);margin-bottom:10px}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(87,211,141,.6);animation:livepulse 1.8s infinite}
+  @keyframes livepulse{70%{box-shadow:0 0 0 9px rgba(87,211,141,0)}100%{box-shadow:0 0 0 0 rgba(87,211,141,0)}}
+  #livePreview{direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.75;font-size:14.5px;color:#dfe6f7;font-family:Georgia,"Times New Roman",serif;max-height:300px;overflow:auto}
+  #appealText.typing{border-color:var(--gold)}
+  .spark{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--gold2);pointer-events:none;z-index:3;box-shadow:0 0 10px rgba(246,212,126,.9);animation:sparkfly 1s ease-out forwards}
+  @keyframes sparkfly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  #outputCard{position:relative;overflow:hidden}
+  button:active{transform:scale(.98)}
+  #copyBtn.done{background:linear-gradient(180deg,#8ff0b3,#57d38d);color:#06280f}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="orb orb1" aria-hidden="true"></div><div class="orb orb2" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="ring" aria-hidden="true"></div>
+    <h1>مولّد التماسات <span class="gold">X</span> الاحترافي</h1>
+    <p class="sub">حسابك موقوف، مقفول، مقيّد الأرباح، أو وصوله محدود؟ اختر نوع المشكلة، وولّد التماسًا إنجليزيًا احترافيًا جاهزًا للنسخ في القناة الرسمية الصحيحة — مع خطوات التقديم وإرشادات تقوّي فرصك.</p>
+    <div class="badges">
+      <span class="badge">مجاني بالكامل</span>
+      <span class="badge">بدون تسجيل دخول</span>
+      <span class="badge">لا نطلب كلمة مرورك أبدًا</span>
+      <span class="badge">يعمل داخل متصفحك فقط</span>
+    </div>
+  </header>
+
+  <section class="card journey" aria-label="مراحل الالتماس">
+    <div class="journey-track"><div class="journey-fill" id="journeyFill"></div></div>
+    <div class="journey-steps">
+      <div class="jstep on" data-stage="1"><span class="dot">1</span>نوع المشكلة</div>
+      <div class="jstep" data-stage="2"><span class="dot">2</span>بياناتك</div>
+      <div class="jstep" data-stage="3"><span class="dot">3</span>توليد الالتماس</div>
+      <div class="jstep" data-stage="4"><span class="dot">4</span>نسخ وتقديم</div>
+    </div>
+  </section>
+
+
+  <section class="card" aria-label="نوع الالتماس">
+    <h2><span class="num">1</span>ما نوع مشكلتك؟</h2>
+    <div class="types" id="types" role="radiogroup" aria-label="نوع الالتماس">
+      <button type="button" class="type active" data-type="suspension" role="radio" aria-checked="true">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span>
+        <span class="t">إيقاف الحساب</span>
+        <span class="d">ظهرت لك رسالة «حسابك موقوف» ولا تستطيع النشر أو التفاعل.</span>
+      </button>
+      <button type="button" class="type" data-type="locked" role="radio" aria-checked="false">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="t">قفل الحساب</span>
+        <span class="d">الحساب مقفول بطلب تحقق بالهاتف أو البريد، أو عالق في حلقة تحقق لا تنتهي.</span>
+      </button>
+      <button type="button" class="type" data-type="monetization" role="radio" aria-checked="false">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg></span>
+        <span class="t">تقييد أو رفض الأرباح</span>
+        <span class="d">استُبعدت من برنامج الأرباح، أو أُوقف تحقيق الدخل، أو رُفض طلب انضمامك.</span>
+      </button>
+      <button type="button" class="type" data-type="visibility" role="radio" aria-checked="false">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span class="t">تقييد الوصول والظهور</span>
+        <span class="d">منشوراتك لا تظهر في البحث أو الردود، أو وصلك إشعار بتقييد ظهور الحساب.</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="بيانات الالتماس">
+    <h2><span class="num">2</span>بياناتك وسبب المشكلة</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="username">اسم الحساب <span class="opt">(اختياري)</span></label>
+        <input id="username" class="ltr" type="text" placeholder="@username" autocomplete="off" maxlength="16">
+      </div>
+      <div class="field">
+        <label for="actionDate" id="dateLabel">تاريخ الإيقاف <span class="opt">(اختياري)</span></label>
+        <input id="actionDate" type="date">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="reason" id="reasonLabel">سبب الإيقاف كما ظهر لك</label>
+      <select id="reason"></select>
+      <p class="hint" id="reasonHint"></p>
+    </div>
+
+    <div class="field">
+      <label>نبرة الالتماس</label>
+      <div class="tones" id="tones" role="radiogroup" aria-label="نبرة الالتماس">
+        <div class="tone" data-tone="formal" role="radio" aria-checked="false" tabindex="0">رسمية مختصرة</div>
+        <div class="tone active" data-tone="polite" role="radio" aria-checked="true" tabindex="0">مهذبة مفصّلة</div>
+        <div class="tone" data-tone="firm" role="radio" aria-checked="false" tabindex="0">حازمة وواثقة</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="check" for="commitment">
+        <input type="checkbox" id="commitment" checked>
+        <span>أضف فقرة التزام وتصحيح <span class="opt">(موصى بها: تُظهر حسن النية واستعدادك لحذف أي محتوى مخالف ومراجعة القواعد)</span></span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="note">ملاحظة إضافية بالإنجليزية <span class="opt">(اختياري — تُضاف كما هي)</span></label>
+      <textarea id="note" class="ltr" placeholder="e.g. This account is my only channel to reach my customers, and it has been active since 2021 without any prior warnings." maxlength="400"></textarea>
+      <p class="hint">اكتب وقائع قصيرة فقط: عمر الحساب، غياب تحذيرات سابقة، أو ما صحّحته فعلًا. لا تكتب كلمة مرور أو رمز تحقق هنا أبدًا.</p>
+    </div>
+
+
+    <div class="strength" aria-label="مؤشر قوة الالتماس">
+      <div class="strength-head"><b>قوة التماسك</b><span id="strengthLabel">ابدأ التعبئة</span></div>
+      <div class="meter"><div id="strengthFill"></div></div>
+      <ul id="strengthTips"></ul>
+    </div>
+
+    <div class="live" aria-label="معاينة حية">
+      <div class="live-head"><span class="live-dot"></span>معاينة حية — تتحدث أثناء تعبئتك</div>
+      <div id="livePreview"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-gold" id="generateBtn" type="button">ولّد الالتماس</button>
+    </div>
+  </section>
+
+  <section class="card" id="outputCard" aria-label="نص الالتماس">
+    <h2><span class="num">3</span>التماسك جاهز</h2>
+    <p class="hint" style="margin:0 0 12px">راجعه وعدّل أي معلومة قبل الإرسال. كل ضغطة «صياغة أخرى» تعطيك نسخة مختلفة حتى لا يبدو التماسك منسوخًا.</p>
+    <div id="appealText"></div>
+    <div class="meta">
+      <span id="charCount"></span>
+      <span id="copied">تم النسخ ✓</span>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" id="copyBtn" type="button">انسخ الالتماس</button>
+      <button class="btn-ghost" id="regenBtn" type="button">صياغة أخرى</button>
+      <button class="btn-ghost" id="downloadBtn" type="button">تنزيل كملف نصي</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="خطوات التقديم">
+    <h2><span class="num">4</span>خطوات التقديم الرسمية</h2>
+    <ol class="steps" id="steps"></ol>
+    <a class="official" id="officialLink" href="https://help.x.com/en/forms/account-access/appeals" target="_blank" rel="noopener">افتح نموذج الالتماس الرسمي في X</a>
+    <p class="route-note" id="routeNote"></p>
+  </section>
+
+  <section class="card" aria-label="إرشادات الالتماس القوي">
+    <h2>التماس أقوى: افعل وتجنّب</h2>
+    <div class="duo">
+      <div class="do">
+        <h3>✓ افعل</h3>
+        <ul id="doList"></ul>
+      </div>
+      <div class="dont">
+        <h3>✕ تجنّب</h3>
+        <ul id="dontList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="تنبيهات الأمان">
+    <h2>تنبيهات أمان — احمِ حسابك</h2>
+    <div class="warn">
+      <b>القاعدة الذهبية:</b> نموذج X الرسمي وفريق X لا يطلبون كلمة مرورك ولا رمز التحقق أبدًا، ولا يطلبون دفع أي مبلغ لفك إيقاف أو قفل أو تقييد.
+      <br>• تأكد دائمًا أن النطاق في شريط العنوان هو <b dir="ltr">help.x.com</b> أو <b dir="ltr">x.com</b> بالضبط — أي نطاق مشابه (مثل x-appeal أو twitter-support) موقع مزيف لسرقة حسابك.
+      <br>• لا تثق بمن يراسلك مدعيًا أنه «موظف X» أو يعرض فك الإيقاف مقابل مال أو بيانات دخول؛ القناة الوحيدة هي النماذج الرسمية داخل مركز المساعدة.
+      <br>• لا تنشئ حسابًا بديلًا للالتفاف على إيقاف دائم؛ هذا بحد ذاته مخالفة قد تُغلق الباب نهائيًا. التمس على حسابك الأصلي.
+      <br>• قدّم التماسًا واحدًا واضحًا وانتظر الرد على بريدك المرتبط بالحساب؛ الإرسال المتكرر السريع لا يسرّع المراجعة وقد يضر قضيتك.
+    </div>
+  </section>
+
+  <footer>
+    أداة مجانية من <span class="brand">خارج المألوف Halo</span> — النمو على X بالأرقام، لا بالحظ.<br>
+    هذه الأداة تساعدك على الصياغة الصحيحة والتقديم في القناة الرسمية فقط، وقرار المراجعة بيد فريق X وحده، ولا أحد يستطيع ضمان النتيجة.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var type = "suspension";
+  var tone = "polite";
+
+  var TYPES = {
+    suspension: {
+      dateLabel: "تاريخ الإيقاف",
+      reasonLabel: "سبب الإيقاف كما ظهر لك",
+      reasonHint: "اختر الأقرب لما وصلك في إشعار الإيقاف أو بريدك. إن لم يصلك سبب واضح، اختر «غير معروف».",
+      subject: "the suspension of my account",
+      actionVerb: "suspended",
+      reasons: [
+        ["unknown","غير معروف / لم يصلني سبب واضح"],
+        ["spam","اتُّهمت بالسبام أو النشاط الآلي"],
+        ["abuse","اتُّهمت بسلوك مسيء أو مضايقة"],
+        ["hacked","حسابي اختُرق ثم أُوقف"],
+        ["impersonation","اتُّهمت بانتحال شخصية"],
+        ["copyright","بلاغ حقوق نشر"],
+        ["sensitive","محتوى حساس أو مخالف بالخطأ"],
+        ["engagement","تلاعب بالتفاعل أو متابعين وهميين"],
+        ["mistake","أعتقد أنه إيقاف بالخطأ من النظام"]
+      ],
+      steps: [
+        "<b>سجّلي الدخول بالحساب الموقوف نفسه</b> على <code>x.com</code> أولًا، وأكملي أي خطوة تحقق تظهر لك (تأكيد هاتف أو بريد) — أحيانًا تكفي وحدها لرفع الإيقاف دون التماس.",
+        "إذا بقي موقوفًا، افتحي <b>نموذج الالتماس الرسمي</b> في تبويب جديد من نفس المتصفح وأنت مسجّلة الدخول بالحساب الموقوف؛ النموذج يتحقق من جلستك، وبدون تسجيل الدخول لن تظهر حقوله.",
+        "املئي اسم الحساب وبريدك المرتبط به، والصقي الالتماس في خانة <b>وصف المشكلة (Description of the problem)</b>، ثم أرسلي مرة واحدة.",
+        "تابعي بريدك ومجلد الرسائل المزعجة لرد فريق X. لا تنشئي حسابًا بديلًا، ولا ترسلي التماسات متكررة بسرعة."
+      ],
+      link: "https://help.x.com/en/forms/account-access/appeals",
+      linkText: "افتح نموذج الالتماس الرسمي في X",
+      routeNote: "الرابط الرسمي: help.x.com/en/forms/account-access/appeals — تحققي أن النطاق help.x.com بالضبط قبل إدخال أي بيانات. إن كنت لا تستطيعين تسجيل الدخول أصلًا (نسيت كلمة المرور أو اختُرق الحساب)، فالقناة الصحيحة هي نموذج استعادة الوصول: help.x.com/en/forms/account-access/regain-access",
+      doList: [
+        "اذكري وقائع قصيرة محددة: عمر الحساب، غياب تحذيرات سابقة، وما صحّحته فعلًا.",
+        "اعترفي بأي خطأ حقيقي بصدق والتزمي بعدم تكراره؛ الصدق أقوى من الإنكار الكامل.",
+        "اطلبي مراجعة بشرية بأدب، واعرضي حذف أي منشور محدد يراه الفريق مخالفًا.",
+        "أمّني الحساب بعد استعادته: كلمة مرور جديدة وتفعيل التحقق بخطوتين."
+      ],
+      dontList: [
+        "لا تهددي ولا تشتمي ولا تتهمي الفريق بالتحيز؛ هذا يُضعف قضيتك.",
+        "لا تكذبي بشأن استخدام أدوات آلية أو شراء تفاعل إن حدث فعلًا.",
+        "لا ترسلي كلمة مرورك أو رمز تحقق لأي شخص أو موقع.",
+        "لا تنشئي حسابًا بديلًا للالتفاف على الإيقاف."
+      ]
+    },
+    locked: {
+      dateLabel: "تاريخ القفل",
+      reasonLabel: "ما الذي حدث عند القفل؟",
+      reasonHint: "القفل يختلف عن الإيقاف: غالبًا إجراء أمني مؤقت. جرّبي خطوات التحقق الظاهرة لك أولًا قبل الالتماس.",
+      subject: "the lock placed on my account",
+      actionVerb: "locked",
+      reasons: [
+        ["verify_loop","عالقة في حلقة تحقق لا تنتهي (هاتف/بريد)"],
+        ["suspicious","نشاط مشبوه أو تسجيل دخول غير معتاد"],
+        ["hacked_locked","اختراق أو محاولة اختراق للحساب"],
+        ["no_code","رمز التحقق لا يصلني أبدًا"],
+        ["unknown_locked","سبب غير واضح"]
+      ],
+      steps: [
+        "<b>سجّلي الدخول بالحساب المقفول</b> واتبعي خطوات فتح القفل الظاهرة على الشاشة (تأكيد بريد أو هاتف أو اختبار تحقق) — هذه هي الطريقة الرسمية الأولى والأسرع.",
+        "إن لم يصلك رمز التحقق، تأكدي من مجلد الرسائل المزعجة وصحة الرقم/البريد، وانتظري قبل طلب رمز جديد حتى لا تُحظري مؤقتًا من الطلبات المتكررة.",
+        "إذا أكملت التحقق وبقي القفل، أو تعذّر إكماله، افتحي <b>نموذج الالتماس الرسمي</b> في تبويب جديد وأنت مسجّلة الدخول بالحساب نفسه، والصقي الالتماس في وصف المشكلة.",
+        "إن فقدت الوصول للبريد أو الهاتف المرتبطين أصلًا، استخدمي نموذج استعادة الوصول الرسمي بدل نموذج الالتماس."
+      ],
+      link: "https://help.x.com/en/forms/account-access/appeals",
+      linkText: "افتح نموذج الالتماس الرسمي في X",
+      routeNote: "الرابط الرسمي: help.x.com/en/forms/account-access/appeals — ولاستعادة الوصول عند فقدان البريد/الهاتف: help.x.com/en/forms/account-access/regain-access — تحققي أن النطاق help.x.com بالضبط.",
+      doList: [
+        "اشرحي بدقة أين تعلق خطوة التحقق وما الرسالة التي تظهر لك.",
+        "اذكري أنك المالكة الشرعية وأنك مستعدة لأي تحقق إضافي يطلبه الفريق عبر القنوات الرسمية.",
+        "بعد فتح القفل: غيّري كلمة المرور وفعّلي التحقق بخطوتين وراجعي الجلسات النشطة.",
+        "استخدمي بريدًا ورقم هاتف تملكينهما فعلًا وتصلك رسائلهما."
+      ],
+      dontList: [
+        "لا تطلبي رموز تحقق متتالية بسرعة؛ قد تُحظر مؤقتًا وتطول المشكلة.",
+        "لا تعطي رمز التحقق الذي يصلك لأي شخص يدّعي المساعدة.",
+        "لا تسجّلي الدخول من روابط تصلك في رسائل أو تعليقات؛ ادخلي من x.com مباشرة.",
+        "لا تدفعي لأي جهة تدّعي فتح القفل مقابل مال."
+      ]
+    },
+    monetization: {
+      dateLabel: "تاريخ التقييد أو الرفض",
+      reasonLabel: "سبب تقييد أو رفض الأرباح",
+      reasonHint: "التماس الأرباح يُقدَّم عادة من داخل استوديو صناع المحتوى نفسه، لا من نموذج الإيقاف العام.",
+      subject: "the restriction on my account's monetization",
+      actionVerb: "restricted from monetization",
+      reasons: [
+        ["unoriginal","محتوى غير أصلي أو معاد نشره"],
+        ["engagement_m","تلاعب بالتفاعل أو طلب تفاعل متكرر"],
+        ["policy_pause","إيقاف أرباح بسبب مخالفة سياسة سابقة"],
+        ["rejected","رُفض طلب انضمامي لبرنامج الأرباح"],
+        ["unknown_m","سبب غير واضح"]
+      ],
+      steps: [
+        "افتحي <b>استوديو صناع المحتوى (Creator Studio)</b> من حسابك، ثم قسم برنامج الأرباح (Original Content Rewards)، واقرئي سبب التقييد أو الرفض كما هو معروض لك حرفيًا.",
+        "قبل الالتماس، <b>صحّحي السبب فعليًا</b>: احذفي المحتوى المنسوخ أو المعاد نشره بتعليق قصير، وتوقفي عن أي طلب متكرر للإعجاب/الرد/الحفظ، وانشري محتوى أصليًا بصوتك.",
+        "قدّمي الالتماس من <b>زر الالتماس داخل استوديو صناع المحتوى</b> إن ظهر لك، والصقي النص المولّد هناك. لك التماس واحد على قرار الرفض؛ وإن رُفض، يمكنك إعادة التقديم بعد 42 يومًا متى بقيت مستوفية الشروط.",
+        "إن لم يظهر زر التماس داخل الاستوديو، راجعي دليل نماذج مركز المساعدة الرسمي واختاري نموذج الأرباح/البرامج المناسب لحالتك."
+      ],
+      link: "https://help.x.com/en/forms",
+      linkText: "افتح دليل نماذج مركز مساعدة X الرسمي",
+      routeNote: "قناة التماس الأرباح الأساسية داخل حسابك: Creator Studio ثم Original Content Rewards. دليل النماذج الرسمي: help.x.com/en/forms — تحققي أن النطاق help.x.com بالضبط، ولا تستخدمي نموذج إيقاف الحساب لقضية أرباح.",
+      doList: [
+        "أثبتي الأصالة بأمثلة: محتوى من كتابتك وتصويرك وصوتك، لا إعادة نشر.",
+        "اذكري ما حذفته وصحّحته بالفعل قبل الالتماس، بتاريخ تقريبي.",
+        "التزمي بمعايير تحقيق الدخل: لا تفاعل مصطنع، لا محتوى مضلل، لا نسخ.",
+        "حافظي على شروط البرنامج: اشتراك فعّال ومحتوى أصلي مستمر."
+      ],
+      dontList: [
+        "لا تلتمسي قبل تصحيح السبب؛ الالتماس دون تغيير يُرفض غالبًا.",
+        "لا تطلبي من متابعيك الإعجاب والرد والحفظ بشكل متكرر؛ هذا بحد ذاته مخالفة.",
+        "لا تنشري محتوى غيرك بتعليق قصير وتسمّيه أصليًا.",
+        "لا تشتري متابعين أو تفاعلًا لرفع أرقامك؛ يعرّض أرباحك وحسابك للخطر."
+      ]
+    },
+    visibility: {
+      dateLabel: "تاريخ ملاحظة التقييد",
+      reasonLabel: "كيف يظهر تقييد الوصول؟",
+      reasonHint: "أحيانًا لا يرسل X إشعارًا صريحًا بتقييد الظهور. كن صادقة: صفي ما لاحظته دون ادعاء مؤكد.",
+      subject: "the visibility restriction affecting my account",
+      actionVerb: "visibility-restricted",
+      reasons: [
+        ["search_excluded","حسابي لا يظهر في البحث أو الاقتراحات"],
+        ["reply_deboost","ردودي مخفية أو منخفضة الظهور"],
+        ["sensitive_flag","وُسم حسابي أو محتواي بالحساس بالخطأ"],
+        ["reach_drop","انهيار مفاجئ في الوصول دون سبب واضح"],
+        ["unknown_v","تقييد مؤكد بإشعار من X دون تفاصيل"]
+      ],
+      steps: [
+        "تحققي أولًا من <b>إشعارات حسابك وبريدك</b>: إن وصلك إشعار رسمي بتقييد أو وسم، فالالتماس يكون عبر الرابط أو النموذج المذكور فيه.",
+        "راجعي محتواك الأخير واحذفي ما قد يخالف القواعد فعلًا (روابط مكررة، ردود متشابهة، محتوى حساس دون وسم)، فالتصحيح قبل الالتماس يقوّي قضيتك.",
+        "إن كان لديك إشعار رسمي أو تقييد مؤكد، قدّمي الالتماس عبر <b>نموذج الالتماس الرسمي</b> وأنت مسجّلة الدخول بحسابك، واصفي الوقائع بهدوء دون اتهامات.",
+        "واصلي النشر الأصلي المنتظم أثناء الانتظار؛ كثير من قيود الظهور مؤقتة وترتبط بسلوك حديث يزول أثره مع الوقت والالتزام."
+      ],
+      link: "https://help.x.com/en/forms/account-access/appeals",
+      linkText: "افتح نموذج الالتماس الرسمي في X",
+      routeNote: "الرابط الرسمي: help.x.com/en/forms/account-access/appeals — ملاحظة صادقة: X لا يؤكد دائمًا وجود تقييد ظهور ولا يضمن قناة مراجعة لكل حالة؛ الالتماس المهذب الموثّق بالوقائع هو أفضل ما يمكنك فعله، مع تصحيح أي سلوك مخالف.",
+      doList: [
+        "صفي وقائع قابلة للتحقق: متى بدأ التقييد، وأين لا يظهر حسابك بالضبط.",
+        "اذكري أن محتواك أصلي وملتزم، وما حذفته أو صحّحته احتياطًا.",
+        "اطلبي مراجعة الوسم أو التقييد بأدب، دون ادعاءات لا تستطيعين إثباتها.",
+        "استمري بمحتوى أصلي وردود حقيقية متنوعة أثناء الانتظار."
+      ],
+      dontList: [
+        "لا تستخدمي أدوات أو مواقع تدّعي «فك الحظر الخفي» مقابل مال أو بيانات دخول.",
+        "لا تكرري نفس الرد أو الرابط تحت منشورات كثيرة؛ هذا يفاقم التقييد.",
+        "لا تتهمي X بالاستهداف الشخصي دون دليل؛ ركّزي على الوقائع.",
+        "لا تنشئي حسابات إضافية للالتفاف على التقييد."
+      ]
+    }
+  };
+
+  var REASONS = {
+    unknown: [
+      "I have not received a clear explanation for this action, and I am not aware of any post or activity on my account that violates the X Rules.",
+      "No specific violation was identified to me, and after reviewing my recent activity I cannot find anything that breaches the X Rules.",
+      "The notice I received did not specify which rule was allegedly broken, and I do not believe my account has violated any of them."
+    ],
+    spam: [
+      "My account is operated by me personally. I do not use bots, automation tools, or bulk-messaging services, and I have never sent spam.",
+      "All activity on this account is manual and genuine. I have never used automated tools or engaged in spam-like behavior.",
+      "I write and post everything myself. Nothing on this account is automated, and I have never attempted to manipulate the platform with spam."
+    ],
+    abuse: [
+      "I do not harass, threaten, or abuse other users. My posts and replies are respectful, and I believe this was flagged in error.",
+      "My interactions on X are civil and good-faith. I have never targeted or harassed anyone, so I believe this decision is mistaken.",
+      "I take the safety rules seriously and have never engaged in abusive behavior toward any user on this platform."
+    ],
+    hacked: [
+      "My account was compromised by an unauthorized party, and the activity that triggered this suspension was not mine. I have since secured the account with a new password and two-factor authentication.",
+      "An intruder gained access to my account and acted without my knowledge. I have regained control, changed my password, and enabled two-factor authentication to prevent this from happening again.",
+      "The violations appear to have occurred while my account was hacked. I have now recovered it, reset my credentials, and added extra security."
+    ],
+    impersonation: [
+      "This account represents me and my own work. I do not impersonate any person or organization, and my profile makes my identity clear.",
+      "I am not impersonating anyone. The account uses my own name and content, and I am happy to verify my identity through official channels if needed.",
+      "My profile is clearly my own and does not claim to be anyone else. I believe this was reported or flagged in error."
+    ],
+    copyright: [
+      "The content on my account is my own original work. If any specific post raised a concern, I am willing to remove it immediately upon being informed.",
+      "I publish original content and respect intellectual property. If a particular post is the issue, please let me know and I will take it down right away.",
+      "I do not knowingly post copyrighted material belonging to others, and I will promptly remove anything you identify as problematic."
+    ],
+    sensitive: [
+      "I do not post graphic or prohibited content. If a post was misclassified, I am ready to delete it and be more careful going forward.",
+      "Nothing on my account is intended to violate the sensitive-media policy, and I will remove any post you identify as an issue.",
+      "I believe my content was flagged by mistake. I am willing to delete the post in question and follow the media policy closely."
+    ],
+    engagement: [
+      "I have never bought followers, likes, or engagement, and I do not participate in engagement schemes. All growth on my account is organic.",
+      "My followers and engagement are earned through my own content. I have never used services that inflate metrics artificially.",
+      "I grow this account honestly, post by post. I have never purchased engagement or joined any manipulation network."
+    ],
+    mistake: [
+      "I believe this suspension was triggered by an automated error. My account follows the X Rules and has a clean history.",
+      "This appears to be a false positive by an automated system. I have reviewed the X Rules and my account complies with them.",
+      "I respectfully believe the system made a mistake here, as my activity has always been within the X Rules."
+    ],
+    verify_loop: [
+      "I have repeatedly attempted the verification steps shown to me, but the process loops back without unlocking my account, even though I am completing each step correctly.",
+      "Each time I finish the phone/email verification, I am returned to the same locked screen. I am the legitimate owner and I am ready to complete any additional verification through official channels.",
+      "The unlock flow is not completing on my account despite multiple careful attempts with my own phone number and email address."
+    ],
+    suspicious: [
+      "I understand the lock may have been triggered by an unusual sign-in. That sign-in was mine, and I have since changed my password and enabled two-factor authentication.",
+      "The activity that triggered this lock was my own legitimate use. I have secured the account and confirmed my email and phone number.",
+      "I believe this security lock was triggered in error. I am the account owner, and I have taken steps to secure the account."
+    ],
+    hacked_locked: [
+      "My account was targeted by an unauthorized party, which appears to have triggered this lock. I have regained control, reset my password, and enabled two-factor authentication.",
+      "An intruder attempted to access my account. I am the legitimate owner, I have secured my credentials, and I ask that the lock be lifted.",
+      "This lock followed a compromise attempt that was not my doing. I have now secured the account and verified my contact details."
+    ],
+    no_code: [
+      "The verification code never arrives at my phone number or email address, despite checking spam folders and confirming the details are correct, so I cannot complete the unlock steps.",
+      "I am unable to unlock my account because the verification code is not being delivered to me. I am ready to verify my identity through any official alternative you provide.",
+      "No verification code reaches me, which leaves me stuck at the lock screen through no fault of my own."
+    ],
+    unknown_locked: [
+      "My account was locked without a clear explanation, and the on-screen steps have not resolved it. I am the legitimate owner and I am ready to verify my identity through official channels.",
+      "I do not know why my account was locked. I have followed every instruction shown to me and the account remains locked.",
+      "No specific reason for this lock was provided to me, and I cannot complete the unlock process as presented."
+    ],
+    unoriginal: [
+      "I understand that the program rewards original content. I have reviewed my posts, removed reposted or lightly-edited material, and my recent content is written, filmed, and produced by me in my own voice.",
+      "After reviewing the monetization standards, I deleted posts that were not fully original. Everything I publish now is my own work, created by me.",
+      "I take originality seriously. I have cleaned up my timeline of any aggregated or reposted content, and my current posts are entirely my own."
+    ],
+    engagement_m: [
+      "I do not buy engagement or participate in manipulation schemes, and I have stopped any repetitive calls for likes, replies, or bookmarks. My engagement is earned through original content.",
+      "All interaction on my account is genuine. I have reviewed the monetization standards and adjusted my posting to fully comply with them.",
+      "I have never used artificial engagement services. My audience interacts because of the value of my original posts."
+    ],
+    policy_pause: [
+      "I understand my monetization was paused over a previous policy issue. I have reviewed the relevant policies, corrected the content in question, and my account has remained compliant since.",
+      "The issue that caused this pause has been addressed: I removed the problematic content and I now follow the monetization standards carefully.",
+      "I accept responsibility for the earlier mistake, I have corrected it, and I am asking for a fresh review of my current, compliant activity."
+    ],
+    rejected: [
+      "I believe my account meets the program requirements: an active subscription, original content in my own voice, and genuine engagement. I have reviewed the standards and corrected anything that may have caused the rejection.",
+      "My content is original and my account is in good standing. Since the rejection I have removed any borderline posts and I respectfully ask for a second review.",
+      "I have carefully checked the eligibility requirements and the monetization standards, and I believe my account now fully qualifies."
+    ],
+    unknown_m: [
+      "No specific reason for this monetization restriction was provided to me. My content is original, my engagement is genuine, and I follow the monetization standards.",
+      "After reviewing the monetization standards and my recent posts, I cannot identify a violation, so I am asking for a manual review and, if possible, clarification of the exact issue.",
+      "I do not know which standard my account is considered to have breached, and I am ready to correct any specific post you identify."
+    ],
+    search_excluded: [
+      "My account no longer appears in search results or suggestions, even though my posts are original and rule-abiding. I have reviewed my recent activity and removed anything that might have triggered a filter.",
+      "Since this restriction began, my profile cannot be found through search. I do not post spam, I do not repeat identical replies, and I believe this filter was applied in error.",
+      "My visibility dropped suddenly without any notice of a rule violation. I have cleaned up my recent posts and I am asking for the restriction to be reviewed."
+    ],
+    reply_deboost: [
+      "My replies are being hidden or shown far below others, even though they are genuine, varied, and written by me personally. I do not post repetitive or automated replies.",
+      "I participate in conversations with real, individual replies, yet they are consistently deboosted. I have reviewed the rules and believe this is a mistaken filter.",
+      "Nothing in my reply behavior is spam-like: each reply is written for its specific post. I respectfully ask for this restriction to be reviewed."
+    ],
+    sensitive_flag: [
+      "My account appears to have been flagged as sensitive in error. I do not post graphic or prohibited media, and I am willing to remove or correctly label any specific post you identify.",
+      "The sensitive-media label on my content does not match what I actually post. I follow the media policy and I ask for the flag to be reviewed.",
+      "I believe my account was misclassified. My content is safe and original, and I will promptly correct any individual post that raised a concern."
+    ],
+    reach_drop: [
+      "My reach collapsed suddenly despite consistent, original, rule-abiding posting and no notice of any violation. I have reviewed my account for anything that might have triggered a filter and corrected it.",
+      "Since this change, my posts reach only a fraction of my usual audience. I do not use automation, I do not repeat content, and I believe an automated filter was applied in error.",
+      "I am asking for a review of what appears to be a visibility filter on my account, as my activity complies with the X Rules."
+    ],
+    unknown_v: [
+      "I received notice of a visibility restriction without specific details. My content is original and compliant, and I have reviewed and cleaned up my recent activity as a precaution.",
+      "The restriction notice did not identify which post or behavior caused it. I am ready to correct any specific item you point to.",
+      "I do not know what triggered this restriction, and after a careful review I cannot find a rule violation on my account."
+    ]
+  };
+
+  var OPENINGS = {
+    formal: [
+      "Dear X Support Team,\n\nI am writing to formally appeal {subject}{handle}{date}.",
+      "To the X Support Team,\n\nPlease accept this appeal regarding {subject}{handle}{date}.",
+      "Dear X Support,\n\nI respectfully request a manual review of {subject}{handle}{date}."
+    ],
+    polite: [
+      "Hello X Support Team,\n\nI hope you are well. I am writing to kindly ask you to review {subject}{handle}{date}, as I believe it may have been applied in error.",
+      "Dear X Support Team,\n\nThank you for taking the time to read this. I am writing about {subject}{handle}{date}, and I would be grateful if you could take another look at this decision.",
+      "Hello,\n\nI am reaching out about {subject}{handle}{date}. I value this account and the community I have built on X, so I wanted to explain my situation and ask for a second review."
+    ],
+    firm: [
+      "Dear X Support Team,\n\nI am appealing {subject}{handle}{date} and requesting a manual review by a member of your team.",
+      "To X Support,\n\nI am writing to dispute {subject}{handle}{date}, which was applied without a clear justification. I ask that it be re-examined by a human reviewer.",
+      "Dear X Support,\n\nI respectfully dispute {subject}{handle}{date} and ask that it be reviewed on its actual merits."
+    ]
+  };
+
+  var MIDDLES = {
+    formal: [
+      "{reason} I have reviewed the X Rules and will continue to comply with them fully.",
+      "{reason} I remain committed to following the X Rules and program standards at all times.",
+      "{reason} I have re-read the relevant policies to ensure my activity stays within them."
+    ],
+    polite: [
+      "{reason} This account matters a great deal to me — it is where I share my work and stay connected with my audience — and I have always tried to be a positive, rule-abiding member of the platform.",
+      "{reason} I have gone back through my recent activity to check for anything that might have caused this. If I unknowingly crossed a line, it was never my intention, and I am ready to correct it.",
+      "{reason} I have invested real time and effort into building this account honestly, and I am happy to remove any specific post or take any step you require."
+    ],
+    firm: [
+      "{reason} An account built through genuine, rule-abiding activity should not be penalized without a specific, substantiated reason.",
+      "{reason} I ask that the specific content or behavior behind this decision be identified, as I cannot correct something that has not been explained to me.",
+      "{reason} Automated enforcement makes mistakes, and I believe this is one of them. The record of my account speaks for itself."
+    ]
+  };
+
+  var COMMITMENTS = [
+    "To be clear about my commitment going forward: I have re-read the X Rules and the relevant program standards, I will keep all of my content original and in my own voice, and I will immediately remove anything you identify as a problem.",
+    "I want to assure you that I take these policies seriously. I have reviewed my account, corrected what I could find, and I will continue to comply carefully.",
+    "Going forward, I commit to fully following the X Rules and monetization standards, posting only original content, and engaging genuinely with other users."
+  ];
+
+  var CLOSINGS = {
+    formal: [
+      "I respectfully request that this decision be reversed and my account restored to good standing.\n\nThank you for your time and consideration.\n\nSincerely,\nThe account owner",
+      "Please review and reverse this decision at your earliest convenience.\n\nKind regards,\nThe account owner",
+      "I would appreciate a prompt manual review and a favorable resolution.\n\nRespectfully,\nThe account owner"
+    ],
+    polite: [
+      "I would be truly grateful if you could reverse this decision and give me the chance to continue using X responsibly. Thank you very much for your time and understanding.\n\nWarm regards,\nThe account owner",
+      "Please consider restoring my account to good standing. I promise to keep following the rules carefully, and I really appreciate your help with this.\n\nWith thanks,\nThe account owner",
+      "Thank you for reviewing my case. I hope this can be resolved soon so I can continue contributing positively, as I always have.\n\nBest regards,\nThe account owner"
+    ],
+    firm: [
+      "I expect this appeal to receive a genuine manual review, and I look forward to a fair resolution.\n\nRegards,\nThe account owner",
+      "Please reverse this decision. If it stands, I ask to be told exactly which rule was violated and by which post or action.\n\nThe account owner",
+      "I trust a fair review will clear this up, and I await the restoration of my account to good standing.\n\nThe account owner"
+    ]
+  };
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function $(id){ return document.getElementById(id); }
+
+  function formatDate(value){
+    if (!value) return "";
+    var parts = value.split("-");
+    if (parts.length !== 3) return "";
+    var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    var m = parseInt(parts[1],10) - 1;
+    var d = parseInt(parts[2],10);
+    if (m < 0 || m > 11 || !d) return "";
+    return " on " + months[m] + " " + d + ", " + parts[0];
+  }
+
+  function renderType(){
+    var cfg = TYPES[type];
+    $("dateLabel").innerHTML = cfg.dateLabel + ' <span class="opt">(اختياري)</span>';
+    $("reasonLabel").textContent = cfg.reasonLabel;
+    $("reasonHint").textContent = cfg.reasonHint;
+    var sel = $("reason");
+    sel.innerHTML = "";
+    cfg.reasons.forEach(function(r){
+      var o = document.createElement("option");
+      o.value = r[0]; o.textContent = r[1];
+      sel.appendChild(o);
+    });
+    $("steps").innerHTML = cfg.steps.map(function(s){ return "<li>" + s + "</li>"; }).join("");
+    var link = $("officialLink");
+    link.href = cfg.link;
+    link.textContent = cfg.linkText;
+    $("routeNote").textContent = cfg.routeNote;
+    $("doList").innerHTML = cfg.doList.map(function(s){ return "<li>" + s + "</li>"; }).join("");
+    $("dontList").innerHTML = cfg.dontList.map(function(s){ return "<li>" + s + "</li>"; }).join("");
+  }
+
+  var typesEl = $("types");
+  typesEl.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest(".type") : null;
+    if (!btn) return;
+    var items = typesEl.querySelectorAll(".type");
+    for (var i=0;i<items.length;i++){
+      items[i].classList.remove("active");
+      items[i].setAttribute("aria-checked","false");
+    }
+    btn.classList.add("active");
+    btn.setAttribute("aria-checked","true");
+    type = btn.getAttribute("data-type");
+    renderType();
+  });
+
+  var tonesEl = $("tones");
+  function setTone(el){
+    var items = tonesEl.querySelectorAll(".tone");
+    for (var i=0;i<items.length;i++){
+      items[i].classList.remove("active");
+      items[i].setAttribute("aria-checked","false");
+    }
+    el.classList.add("active");
+    el.setAttribute("aria-checked","true");
+    tone = el.getAttribute("data-tone");
+  }
+  tonesEl.addEventListener("click", function(e){
+    if (e.target.classList.contains("tone")) setTone(e.target);
+  });
+  tonesEl.addEventListener("keydown", function(e){
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("tone")){
+      e.preventDefault(); setTone(e.target);
+    }
+  });
+
+  function buildAppeal(randomize){
+    var cfg = TYPES[type];
+    var rawUser = $("username").value.trim().replace(/^@+/,"").replace(/[^A-Za-z0-9_]/g,"");
+    var handle = rawUser ? " (@" + rawUser + ")" : "";
+    var date = formatDate($("actionDate").value);
+    var reasonKey = $("reason").value;
+    var note = $("note").value.trim();
+    var withCommitment = $("commitment").checked;
+    function choose(arr){ return randomize ? pick(arr) : arr[0]; }
+    var opening = choose(OPENINGS[tone])
+      .replace("{subject}", cfg.subject)
+      .replace("{handle}", handle)
+      .replace("{date}", date);
+    var middle = choose(MIDDLES[tone])
+      .replace("{reason}", choose(REASONS[reasonKey] || REASONS.unknown));
+    var closing = choose(CLOSINGS[tone]);
+    var text = opening + "\n\n" + middle;
+    if (withCommitment) text += "\n\n" + choose(COMMITMENTS);
+    if (note) text += "\n\n" + note;
+    text += "\n\n" + closing;
+    return text;
+  }
+
+  function setStage(n){
+    var steps = document.querySelectorAll(".jstep");
+    for (var i=0;i<steps.length;i++){
+      var st = parseInt(steps[i].getAttribute("data-stage"),10);
+      if (st <= n) steps[i].classList.add("on"); else steps[i].classList.remove("on");
+    }
+    $("journeyFill").style.width = (n===1?12:n===2?38:n===3?68:100) + "%";
+  }
+
+  function strength(){
+    var score = 10, tips = [];
+    var user = $("username").value.trim();
+    var reason = $("reason").value || "";
+    var note = $("note").value.trim();
+    if (user) score += 15; else tips.push("أضف اسم حسابك @username ليربط الفريق الالتماس بحسابك مباشرة.");
+    if ($("actionDate").value) score += 10; else tips.push("أضف تاريخ المشكلة؛ الوقائع المؤرخة أقوى.");
+    if (reason && reason.indexOf("unknown") !== 0) score += 20;
+    else tips.push("اختر سببًا محددًا إن ظهر لك؛ الالتماس المخصص أقوى من العام.");
+    if ($("commitment").checked) score += 20;
+    else tips.push("فعّل فقرة الالتزام والتصحيح؛ تُظهر حسن النية.");
+    if (note.length >= 60) score += 25;
+    else if (note.length > 0){ score += 12; tips.push("وسّع ملاحظتك قليلًا بوقائع: عمر الحساب، غياب تحذيرات، ما صححته."); }
+    else tips.push("أضف ملاحظة وقائع قصيرة بالإنجليزية؛ التفاصيل الشخصية تصنع الفرق.");
+    if (score > 100) score = 100;
+    var label = score >= 85 ? "احترافي — جاهز بقوة" : score >= 65 ? "قوي" : score >= 45 ? "متوسط — يحتاج تفاصيل" : "ضعيف — أكمل التعبئة";
+    $("strengthFill").style.width = score + "%";
+    $("strengthLabel").textContent = label + " (" + score + "٪)";
+    $("strengthTips").innerHTML = tips.slice(0,3).map(function(t){ return "<li>" + t + "</li>"; }).join("");
+    return score;
+  }
+
+  function updatePreview(){
+    $("livePreview").textContent = buildAppeal(false);
+    strength();
+  }
+
+  function sparkBurst(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var card = $("outputCard");
+    for (var i=0;i<22;i++){
+      var sp = document.createElement("span");
+      sp.className = "spark";
+      sp.style.left = (45 + Math.random()*10) + "%";
+      sp.style.top = "46px";
+      sp.style.setProperty("--dx", (Math.random()*340-170) + "px");
+      sp.style.setProperty("--dy", (Math.random()*180-40) + "px");
+      card.appendChild(sp);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1050); })(sp);
+    }
+  }
+
+  function generate(){
+    var text, guard = 0;
+    do { text = buildAppeal(true); guard++; }
+    while (text === generate._last && guard < 14);
+    generate._last = text;
+    var out = $("appealText");
+    $("outputCard").style.display = "block";
+    $("charCount").textContent = text.length + " حرف — " + text.split(/\s+/).length + " كلمة";
+    $("copied").style.opacity = "0";
+    setStage(3);
+    sparkBurst();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || text.length > 1600){ out.textContent = text; }
+    else {
+      out.classList.add("typing");
+      var i = 0, step = Math.max(4, Math.floor(text.length/70));
+      out.textContent = "";
+      var timer = setInterval(function(){
+        i += step;
+        out.textContent = text.slice(0, i);
+        if (i >= text.length){ clearInterval(timer); out.textContent = text; out.classList.remove("typing"); }
+      }, 16);
+    }
+    $("outputCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function copyAppeal(){
+    var text = $("appealText").textContent;
+    function done(){
+      setStage(4);
+      var cb = $("copyBtn");
+      var oldLabel = cb.textContent;
+      cb.textContent = "تم النسخ ✓ الصقه في النموذج الرسمي";
+      cb.classList.add("done");
+      setTimeout(function(){ cb.textContent = oldLabel; cb.classList.remove("done"); }, 2600);
+      var el = $("copied");
+      el.style.opacity = "1";
+      setTimeout(function(){ el.style.opacity = "0"; }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      try { ta.select(); document.execCommand("copy"); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function downloadAppeal(){
+    var text = $("appealText").textContent;
+    var blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "x-appeal-" + type + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  $("generateBtn").addEventListener("click", generate);
+  $("regenBtn").addEventListener("click", generate);
+  $("copyBtn").addEventListener("click", copyAppeal);
+  $("downloadBtn").addEventListener("click", downloadAppeal);
+
+  ["username","actionDate","reason","note","commitment"].forEach(function(id){
+    $(id).addEventListener("input", function(){ updatePreview(); setStage(2); });
+    $(id).addEventListener("change", function(){ updatePreview(); setStage(2); });
+  });
+  typesEl.addEventListener("click", function(){ updatePreview(); setStage(2); });
+  tonesEl.addEventListener("click", function(){ updatePreview(); });
+
+  var cards = document.querySelectorAll(".card");
+  if ("IntersectionObserver" in window){
+    for (var ci=0; ci<cards.length; ci++) cards[ci].classList.add("reveal");
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {threshold: .08});
+    for (var cj=0; cj<cards.length; cj++) io.observe(cards[cj]);
+  }
+
+  renderType();
+  updatePreview();
+  setStage(1);
+})();
+</script>
+</body>
+</html>
