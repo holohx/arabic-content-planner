@@ -92,10 +92,13 @@
   .btn-ghost:hover{background:var(--gold-dim)}
   #outputCard{display:none}
   #appealText{
-    direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.8;font-size:16px;
+    direction:ltr;text-align:left;line-height:1.8;font-size:16px;width:100%;
     background:rgba(4,9,24,.72);border:1px dashed var(--border);border-radius:14px;padding:20px;
-    font-family:Georgia,"Times New Roman",serif;
+    font-family:Georgia,"Times New Roman",serif;min-height:340px;resize:vertical;
   }
+  .commit-group{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;background:rgba(4,9,24,.45)}
+  .commit-group .check{margin-bottom:9px}
+  .commit-group .check:last-child{margin-bottom:0}
   .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:10px 2px 14px;flex-wrap:wrap;gap:8px}
   #copied{color:var(--ok);font-weight:700;opacity:0;transition:.2s}
   .steps{line-height:2.05;color:var(--muted);font-size:15px;margin:0;padding-inline-start:22px}
@@ -250,10 +253,17 @@
     </div>
 
     <div class="field">
-      <label class="check" for="commitment">
-        <input type="checkbox" id="commitment" checked>
-        <span>أضف فقرة التزام وتصحيح <span class="opt">(موصى بها: تُظهر حسن النية واستعدادك لحذف أي محتوى مخالف ومراجعة القواعد)</span></span>
-      </label>
+      <label>ما الذي فعلته فعلًا؟ <span class="opt">(اختر فقط ما قمت به حقًا — لن يذكر الالتماس شيئًا لم تختره)</span></label>
+      <div class="commit-group" id="commitGroup">
+        <label class="check"><input type="checkbox" class="commit-item" data-en="re-read the X Rules and the relevant program standards"><span>راجعت قواعد X ومعايير البرامج ذات الصلة</span></label>
+        <label class="check"><input type="checkbox" class="commit-item" data-en="reviewed my recent posts and replies"><span>راجعت منشوراتي وردودي الأخيرة</span></label>
+        <label class="check"><input type="checkbox" class="commit-item" data-en="removed any content that may have violated the rules or was not fully original"><span>حذفت أي محتوى قد يكون مخالفًا أو غير أصلي بالكامل</span></label>
+        <label class="check"><input type="checkbox" class="commit-item" data-en="stopped repetitive replies and any repetitive calls for engagement"><span>توقفت عن الردود المكررة وأي طلب متكرر للتفاعل</span></label>
+        <label class="check"><input type="checkbox" class="commit-item" data-en="changed my password and secured my account"><span>غيّرت كلمة المرور وأمّنت حسابي</span></label>
+        <label class="check"><input type="checkbox" class="commit-item" data-en="enabled two-factor authentication"><span>فعّلت التحقق بخطوتين</span></label>
+        <label class="check"><input type="checkbox" id="commitFuture"><span>ألتزم مستقبلًا بنشر محتوى أصلي بصوتي والالتزام الكامل بالقواعد</span></label>
+      </div>
+      <p class="hint">فقرة الالتزام في الالتماس تُبنى من اختياراتك هنا فقط، فلا تدّعِ خطوة لم تنفذها بعد — نفّذها أولًا ثم اخترها.</p>
     </div>
 
     <div class="field">
@@ -282,7 +292,7 @@
   <section class="card" id="outputCard" aria-label="نص الالتماس">
     <h2><span class="num">3</span>التماسك جاهز</h2>
     <p class="hint" style="margin:0 0 12px">راجعه وعدّل أي معلومة قبل الإرسال. كل ضغطة «صياغة أخرى» تعطيك نسخة مختلفة حتى لا يبدو التماسك منسوخًا.</p>
-    <div id="appealText"></div>
+    <textarea id="appealText" aria-label="نص الالتماس — قابل للتعديل" spellcheck="false"></textarea>
     <div class="meta">
       <span id="charCount"></span>
       <span id="copied">تم النسخ ✓</span>
@@ -502,9 +512,9 @@
       "I take the safety rules seriously and have never engaged in abusive behavior toward any user on this platform."
     ],
     hacked: [
-      "My account was compromised by an unauthorized party, and the activity that triggered this suspension was not mine. I have since secured the account with a new password and two-factor authentication.",
-      "An intruder gained access to my account and acted without my knowledge. I have regained control, changed my password, and enabled two-factor authentication to prevent this from happening again.",
-      "The violations appear to have occurred while my account was hacked. I have now recovered it, reset my credentials, and added extra security."
+      "My account was compromised by an unauthorized party, and the activity that triggered this suspension was not mine. I am ready to secure the account further in any way you require.",
+      "An intruder gained access to my account and acted without my knowledge. I have regained control of the account and I am ready to take any additional security steps you require.",
+      "The violations appear to have occurred while my account was hacked. I have now recovered access to it and I am ready to add any extra security you require."
     ],
     impersonation: [
       "This account represents me and my own work. I do not impersonate any person or organization, and my profile makes my identity clear.",
@@ -528,7 +538,7 @@
     ],
     mistake: [
       "I believe this suspension was triggered by an automated error. My account follows the X Rules and has a clean history.",
-      "This appears to be a false positive by an automated system. I have reviewed the X Rules and my account complies with them.",
+      "This appears to be a false positive by an automated system. my account complies with the X Rules.",
       "I respectfully believe the system made a mistake here, as my activity has always been within the X Rules."
     ],
     verify_loop: [
@@ -537,14 +547,14 @@
       "The unlock flow is not completing on my account despite multiple careful attempts with my own phone number and email address."
     ],
     suspicious: [
-      "I understand the lock may have been triggered by an unusual sign-in. That sign-in was mine, and I have since changed my password and enabled two-factor authentication.",
-      "The activity that triggered this lock was my own legitimate use. I have secured the account and confirmed my email and phone number.",
-      "I believe this security lock was triggered in error. I am the account owner, and I have taken steps to secure the account."
+      "I understand the lock may have been triggered by an unusual sign-in. That sign-in was mine, and I am ready to take any additional security steps you require.",
+      "The activity that triggered this lock was my own legitimate use. I can confirm my email and phone number through official channels.",
+      "I believe this security lock was triggered in error. I am the account owner, and I am ready to take any steps you require to secure the account."
     ],
     hacked_locked: [
-      "My account was targeted by an unauthorized party, which appears to have triggered this lock. I have regained control, reset my password, and enabled two-factor authentication.",
-      "An intruder attempted to access my account. I am the legitimate owner, I have secured my credentials, and I ask that the lock be lifted.",
-      "This lock followed a compromise attempt that was not my doing. I have now secured the account and verified my contact details."
+      "My account was targeted by an unauthorized party, which appears to have triggered this lock. I have regained control and I am ready to take any additional security steps you require.",
+      "An intruder attempted to access my account. I am the legitimate owner, and I ask that the lock be lifted.",
+      "This lock followed a compromise attempt that was not my doing. I can verify my contact details through official channels."
     ],
     no_code: [
       "The verification code never arrives at my phone number or email address, despite checking spam folders and confirming the details are correct, so I cannot complete the unlock steps.",
@@ -557,24 +567,24 @@
       "No specific reason for this lock was provided to me, and I cannot complete the unlock process as presented."
     ],
     unoriginal: [
-      "I understand that the program rewards original content. I have reviewed my posts, removed reposted or lightly-edited material, and my recent content is written, filmed, and produced by me in my own voice.",
-      "After reviewing the monetization standards, I deleted posts that were not fully original. Everything I publish now is my own work, created by me.",
-      "I take originality seriously. I have cleaned up my timeline of any aggregated or reposted content, and my current posts are entirely my own."
+      "I understand that the program rewards original content. I understand that reposted or lightly-edited material does not qualify, and I am ready to remove any specific post you identify. The content I create is written, filmed, and produced by me in my own voice.",
+      "I understand the originality requirement and I am willing to delete any post that is not fully original. The work I create is my own.",
+      "I take originality seriously, and I am ready to clean up any aggregated or reposted content you identify."
     ],
     engagement_m: [
-      "I do not buy engagement or participate in manipulation schemes, and I have stopped any repetitive calls for likes, replies, or bookmarks. My engagement is earned through original content.",
-      "All interaction on my account is genuine. I have reviewed the monetization standards and adjusted my posting to fully comply with them.",
+      "I do not buy engagement or participate in manipulation schemes, and I understand that repetitive calls for likes, replies, or bookmarks are not allowed. My engagement is earned through original content.",
+      "All interaction on my account is genuine. I understand the monetization standards and I am ready to adjust anything you identify.",
       "I have never used artificial engagement services. My audience interacts because of the value of my original posts."
     ],
     policy_pause: [
-      "I understand my monetization was paused over a previous policy issue. I have reviewed the relevant policies, corrected the content in question, and my account has remained compliant since.",
-      "The issue that caused this pause has been addressed: I removed the problematic content and I now follow the monetization standards carefully.",
-      "I accept responsibility for the earlier mistake, I have corrected it, and I am asking for a fresh review of my current, compliant activity."
+      "I understand my monetization was paused over a previous policy issue. I understand the relevant policies and I am ready to correct any specific content you identify.",
+      "I am ready to remove any problematic content you identify and to follow the monetization standards carefully.",
+      "I accept responsibility for any earlier mistake and I am asking for a fresh review of my current activity."
     ],
     rejected: [
-      "I believe my account meets the program requirements: an active subscription, original content in my own voice, and genuine engagement. I have reviewed the standards and corrected anything that may have caused the rejection.",
-      "My content is original and my account is in good standing. Since the rejection I have removed any borderline posts and I respectfully ask for a second review.",
-      "I have carefully checked the eligibility requirements and the monetization standards, and I believe my account now fully qualifies."
+      "I believe my account meets the program requirements: an active subscription, original content in my own voice, and genuine engagement. I am ready to correct anything specific that may have caused the rejection.",
+      "My content is original and my account is in good standing. I am willing to remove any borderline post you identify, and I respectfully ask for a second review.",
+      "I believe my account meets the eligibility requirements and the monetization standards."
     ],
     unknown_m: [
       "No specific reason for this monetization restriction was provided to me. My content is original, my engagement is genuine, and I follow the monetization standards.",
@@ -582,13 +592,13 @@
       "I do not know which standard my account is considered to have breached, and I am ready to correct any specific post you identify."
     ],
     search_excluded: [
-      "My account no longer appears in search results or suggestions, even though my posts are original and rule-abiding. I have reviewed my recent activity and removed anything that might have triggered a filter.",
+      "My account no longer appears in search results or suggestions, even though my posts are original and rule-abiding. I am ready to remove anything specific that might have triggered a filter.",
       "Since this restriction began, my profile cannot be found through search. I do not post spam, I do not repeat identical replies, and I believe this filter was applied in error.",
-      "My visibility dropped suddenly without any notice of a rule violation. I have cleaned up my recent posts and I am asking for the restriction to be reviewed."
+      "My visibility dropped suddenly without any notice of a rule violation. I am asking for the restriction to be reviewed."
     ],
     reply_deboost: [
       "My replies are being hidden or shown far below others, even though they are genuine, varied, and written by me personally. I do not post repetitive or automated replies.",
-      "I participate in conversations with real, individual replies, yet they are consistently deboosted. I have reviewed the rules and believe this is a mistaken filter.",
+      "I participate in conversations with real, individual replies, yet they are consistently deboosted. I believe this is a mistaken filter.",
       "Nothing in my reply behavior is spam-like: each reply is written for its specific post. I respectfully ask for this restriction to be reviewed."
     ],
     sensitive_flag: [
@@ -597,12 +607,12 @@
       "I believe my account was misclassified. My content is safe and original, and I will promptly correct any individual post that raised a concern."
     ],
     reach_drop: [
-      "My reach collapsed suddenly despite consistent, original, rule-abiding posting and no notice of any violation. I have reviewed my account for anything that might have triggered a filter and corrected it.",
+      "My reach collapsed suddenly despite consistent, original, rule-abiding posting and no notice of any violation. I am ready to correct anything specific that might have triggered a filter.",
       "Since this change, my posts reach only a fraction of my usual audience. I do not use automation, I do not repeat content, and I believe an automated filter was applied in error.",
       "I am asking for a review of what appears to be a visibility filter on my account, as my activity complies with the X Rules."
     ],
     unknown_v: [
-      "I received notice of a visibility restriction without specific details. My content is original and compliant, and I have reviewed and cleaned up my recent activity as a precaution.",
+      "I received notice of a visibility restriction without specific details. My content is original and compliant, and I am ready to clean up any specific item you identify.",
       "The restriction notice did not identify which post or behavior caused it. I am ready to correct any specific item you point to.",
       "I do not know what triggered this restriction, and after a careful review I cannot find a rule violation on my account."
     ]
@@ -628,13 +638,13 @@
 
   var MIDDLES = {
     formal: [
-      "{reason} I have reviewed the X Rules and will continue to comply with them fully.",
+      "{reason} I will continue to comply with the X Rules fully.",
       "{reason} I remain committed to following the X Rules and program standards at all times.",
-      "{reason} I have re-read the relevant policies to ensure my activity stays within them."
+      "{reason} I will keep my activity within the relevant policies."
     ],
     polite: [
       "{reason} This account matters a great deal to me — it is where I share my work and stay connected with my audience — and I have always tried to be a positive, rule-abiding member of the platform.",
-      "{reason} I have gone back through my recent activity to check for anything that might have caused this. If I unknowingly crossed a line, it was never my intention, and I am ready to correct it.",
+      "{reason} If I unknowingly crossed a line, it was never my intention, and I am ready to correct it.",
       "{reason} I have invested real time and effort into building this account honestly, and I am happy to remove any specific post or take any step you require."
     ],
     firm: [
@@ -644,11 +654,27 @@
     ]
   };
 
-  var COMMITMENTS = [
-    "To be clear about my commitment going forward: I have re-read the X Rules and the relevant program standards, I will keep all of my content original and in my own voice, and I will immediately remove anything you identify as a problem.",
-    "I want to assure you that I take these policies seriously. I have reviewed my account, corrected what I could find, and I will continue to comply carefully.",
-    "Going forward, I commit to fully following the X Rules and monetization standards, posting only original content, and engaging genuinely with other users."
+  var COMMITMENT_INTROS = [
+    "To be clear about the steps I have already taken: I have {actions}.",
+    "I have already taken the following steps: I have {actions}.",
+    "Since this happened, I have {actions}."
   ];
+  var COMMITMENT_FUTURE = "Going forward, I commit to fully following the X Rules and the relevant program standards, posting only original content in my own voice, and engaging genuinely with other users.";
+
+  function commitmentParagraph(randomize){
+    var boxes = document.querySelectorAll(".commit-item:checked");
+    var actions = [];
+    for (var i=0;i<boxes.length;i++) actions.push(boxes[i].getAttribute("data-en"));
+    var parts = [];
+    if (actions.length){
+      var joined = actions.length === 1 ? actions[0]
+        : actions.slice(0,-1).join(", ") + ", and " + actions[actions.length-1];
+      var intro = randomize ? pick(COMMITMENT_INTROS) : COMMITMENT_INTROS[0];
+      parts.push(intro.replace("{actions}", joined));
+    }
+    if ($("commitFuture").checked) parts.push(COMMITMENT_FUTURE);
+    return parts.join(" ");
+  }
 
   var CLOSINGS = {
     formal: [
@@ -707,6 +733,8 @@
   typesEl.addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest(".type") : null;
     if (!btn) return;
+    var newType = btn.getAttribute("data-type");
+    if (newType === type) return;
     var items = typesEl.querySelectorAll(".type");
     for (var i=0;i<items.length;i++){
       items[i].classList.remove("active");
@@ -714,8 +742,15 @@
     }
     btn.classList.add("active");
     btn.setAttribute("aria-checked","true");
-    type = btn.getAttribute("data-type");
+    type = newType;
     renderType();
+    updatePreview();
+    if (outputGenerated){
+      // النص القديم كان لنوع آخر: ولّد فورًا نصًا للنوع الجديد حتى لا يُنسخ القديم
+      generate({instant:true, scroll:false});
+    } else {
+      setStage(2);
+    }
   });
 
   var tonesEl = $("tones");
@@ -745,7 +780,6 @@
     var date = formatDate($("actionDate").value);
     var reasonKey = $("reason").value;
     var note = $("note").value.trim();
-    var withCommitment = $("commitment").checked;
     function choose(arr){ return randomize ? pick(arr) : arr[0]; }
     var opening = choose(OPENINGS[tone])
       .replace("{subject}", cfg.subject)
@@ -755,7 +789,8 @@
       .replace("{reason}", choose(REASONS[reasonKey] || REASONS.unknown));
     var closing = choose(CLOSINGS[tone]);
     var text = opening + "\n\n" + middle;
-    if (withCommitment) text += "\n\n" + choose(COMMITMENTS);
+    var commitment = commitmentParagraph(randomize);
+    if (commitment) text += "\n\n" + commitment;
     if (note) text += "\n\n" + note;
     text += "\n\n" + closing;
     return text;
@@ -779,8 +814,11 @@
     if ($("actionDate").value) score += 10; else tips.push("أضف تاريخ المشكلة؛ الوقائع المؤرخة أقوى.");
     if (reason && reason.indexOf("unknown") !== 0) score += 20;
     else tips.push("اختر سببًا محددًا إن ظهر لك؛ الالتماس المخصص أقوى من العام.");
-    if ($("commitment").checked) score += 20;
-    else tips.push("فعّل فقرة الالتزام والتصحيح؛ تُظهر حسن النية.");
+    var commitCount = document.querySelectorAll(".commit-item:checked").length + ($("commitFuture").checked ? 1 : 0);
+    if (commitCount >= 3) score += 20;
+    else if (commitCount === 2) score += 15;
+    else if (commitCount === 1) score += 10;
+    else tips.push("اختر من خانات «ما فعلته فعلًا» ما نفذته حقًا؛ خطوات موثقة تُظهر حسن النية.");
     if (note.length >= 60) score += 25;
     else if (note.length > 0){ score += 12; tips.push("وسّع ملاحظتك قليلًا بوقائع: عمر الحساب، غياب تحذيرات، ما صححته."); }
     else tips.push("أضف ملاحظة وقائع قصيرة بالإنجليزية؛ التفاصيل الشخصية تصنع الفرق.");
@@ -812,34 +850,53 @@
     }
   }
 
-  function generate(){
+  var currentAppeal = "";
+  var typingTimer = null;
+  var outputGenerated = false;
+
+  function updateCounts(text){
+    $("charCount").textContent = text.length + " حرف — " + (text.trim() ? text.trim().split(/\s+/).length : 0) + " كلمة";
+  }
+  function stopTyping(complete){
+    if (typingTimer){ clearInterval(typingTimer); typingTimer = null; }
+    var out = $("appealText");
+    out.classList.remove("typing");
+    if (complete && currentAppeal) out.value = currentAppeal;
+  }
+
+  function generate(opts){
+    opts = opts || {};
+    stopTyping(false);
     var text, guard = 0;
     do { text = buildAppeal(true); guard++; }
     while (text === generate._last && guard < 14);
     generate._last = text;
+    currentAppeal = text;
+    outputGenerated = true;
     var out = $("appealText");
     $("outputCard").style.display = "block";
-    $("charCount").textContent = text.length + " حرف — " + text.split(/\s+/).length + " كلمة";
+    updateCounts(text);
     $("copied").style.opacity = "0";
     setStage(3);
-    sparkBurst();
+    if (!opts.instant) sparkBurst();
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || text.length > 1600){ out.textContent = text; }
+    if (opts.instant || reduce || text.length > 1600){ out.value = text; }
     else {
       out.classList.add("typing");
       var i = 0, step = Math.max(4, Math.floor(text.length/70));
-      out.textContent = "";
-      var timer = setInterval(function(){
+      out.value = "";
+      typingTimer = setInterval(function(){
         i += step;
-        out.textContent = text.slice(0, i);
-        if (i >= text.length){ clearInterval(timer); out.textContent = text; out.classList.remove("typing"); }
+        out.value = text.slice(0, i);
+        if (i >= text.length){ stopTyping(true); }
       }, 16);
     }
-    $("outputCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+    if (opts.scroll !== false) $("outputCard").scrollIntoView({behavior:"smooth", block:"nearest"});
   }
 
   function copyAppeal(){
-    var text = $("appealText").textContent;
+    stopTyping(true);
+    var text = $("appealText").value;
     function done(){
       setStage(4);
       var cb = $("copyBtn");
@@ -865,7 +922,8 @@
   }
 
   function downloadAppeal(){
-    var text = $("appealText").textContent;
+    stopTyping(true);
+    var text = $("appealText").value;
     var blob = new Blob([text], {type:"text/plain;charset=utf-8"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -876,17 +934,27 @@
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   }
 
-  $("generateBtn").addEventListener("click", generate);
-  $("regenBtn").addEventListener("click", generate);
+  $("appealText").addEventListener("input", function(){
+    // تعديل يدوي: أوقف تأثير الكتابة حتى لا يكتب فوق تعديل المستخدم
+    if (typingTimer){ clearInterval(typingTimer); typingTimer = null; this.classList.remove("typing"); }
+    currentAppeal = this.value;
+    generate._last = this.value;
+    updateCounts(this.value);
+  });
+  $("generateBtn").addEventListener("click", function(){ generate(); });
+  $("regenBtn").addEventListener("click", function(){ generate(); });
   $("copyBtn").addEventListener("click", copyAppeal);
   $("downloadBtn").addEventListener("click", downloadAppeal);
 
-  ["username","actionDate","reason","note","commitment"].forEach(function(id){
+  ["username","actionDate","reason","note","commitFuture"].forEach(function(id){
     $(id).addEventListener("input", function(){ updatePreview(); setStage(2); });
     $(id).addEventListener("change", function(){ updatePreview(); setStage(2); });
   });
-  typesEl.addEventListener("click", function(){ updatePreview(); setStage(2); });
   tonesEl.addEventListener("click", function(){ updatePreview(); });
+  var commitBoxes = document.querySelectorAll(".commit-item");
+  for (var cbi=0;cbi<commitBoxes.length;cbi++){
+    commitBoxes[cbi].addEventListener("change", function(){ updatePreview(); setStage(2); });
+  }
 
   var cards = document.querySelectorAll(".card");
   if ("IntersectionObserver" in window){
