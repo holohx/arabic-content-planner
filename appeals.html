@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد الالتماسات لـ X وتيك توك وفيسبوك ومنصة الأضواء | Halo</title>
+<meta name="description" content="أداة مجانية من Halo لصياغة التماس أو طلب مراجعة لقرارات X وتيك توك وفيسبوك ومنصة الأضواء، مع خطوات التقديم الرسمية، تعمل داخل متصفحك دون حفظ بياناتك.">
+<link rel="canonical" href="https://holohx.com/appeals.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#060b1a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="خارج المألوف | Halo">
+<meta property="og:title" content="مولّد الالتماسات لـ X وتيك توك وفيسبوك ومنصة الأضواء | Halo">
+<meta property="og:description" content="أداة مجانية من Halo لصياغة التماس أو طلب مراجعة لقرارات X وتيك توك وفيسبوك ومنصة الأضواء، مع خطوات التقديم الرسمية، تعمل داخل متصفحك دون حفظ بياناتك.">
+<meta property="og:url" content="https://holohx.com/appeals.html">
+<meta property="og:image" content="https://holohx.com/og-appeals.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@holohx">
+<meta name="twitter:title" content="مولّد الالتماسات لـ X وتيك توك وفيسبوك ومنصة الأضواء | Halo">
+<meta name="twitter:description" content="أداة مجانية من Halo لصياغة التماس أو طلب مراجعة لقرارات X وتيك توك وفيسبوك ومنصة الأضواء، مع خطوات التقديم الرسمية، تعمل داخل متصفحك دون حفظ بياناتك.">
+<meta name="twitter:image" content="https://holohx.com/og-appeals.png">
+<style>
+  :root{
+    --bg:#060b1a; --bg2:#0a1430; --card:#0f1b3e; --card2:#0c1734;
+    --gold:#e8b64c; --gold2:#f6d47e; --gold-dim:rgba(232,182,76,.14);
+    --text:#f5f2e9; --muted:#aab6d4; --border:rgba(232,182,76,.3);
+    --ok:#57d38d; --bad:#ff7a7a; --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--text);
+    background:
+      radial-gradient(1000px 520px at 85% -10%, rgba(232,182,76,.18), transparent 60%),
+      radial-gradient(900px 650px at 0% 110%, rgba(46,90,200,.28), transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100vh; padding:34px 16px 52px;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  .ring{
+    width:72px;height:72px;margin:0 auto 14px;border-radius:50%;
+    border:6px solid var(--gold);
+    box-shadow:0 0 34px rgba(232,182,76,.5), inset 0 0 20px rgba(232,182,76,.3);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 24px rgba(232,182,76,.4),inset 0 0 16px rgba(232,182,76,.25)}50%{box-shadow:0 0 44px rgba(232,182,76,.65),inset 0 0 24px rgba(232,182,76,.4)}}
+  h1{margin:0;font-size:clamp(27px,5.4vw,42px);letter-spacing:.2px}
+  h1 .gold{color:var(--gold)}
+  .sub{color:var(--muted);margin:10px auto 0;font-size:16.5px;line-height:1.9;max-width:680px}
+  .badges{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .badge{
+    font-size:13.5px;font-weight:700;color:var(--gold2);
+    border:1px solid var(--border);background:var(--gold-dim);
+    padding:7px 14px;border-radius:999px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:26px; box-shadow:0 20px 55px rgba(0,0,0,.5); margin-bottom:20px;
+  }
+  .card h2{margin:0 0 16px;font-size:20px}
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:50%;margin-inline-end:9px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;font-size:16px;vertical-align:-6px;
+  }
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  @media(max-width:640px){.types{grid-template-columns:1fr}}
+  .type{
+    text-align:start;padding:17px;border-radius:16px;cursor:pointer;width:100%;
+    border:1px solid rgba(255,255,255,.15);background:rgba(4,9,24,.55);color:var(--text);
+    font-family:inherit;transition:.15s;
+  }
+  .type:hover{border-color:var(--gold)}
+  .type.active{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 3px rgba(232,182,76,.16)}
+  .type .t{font-size:17px;font-weight:800;display:block;margin-bottom:5px}
+  .type .d{font-size:13.5px;color:var(--muted);line-height:1.75;display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-weight:700;margin-bottom:7px;font-size:15px}
+  label .opt{color:var(--muted);font-weight:400;font-size:13px}
+  input,select,textarea{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(4,9,24,.65);color:var(--text);font-size:16px;font-family:inherit;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,182,76,.18)}
+  textarea{resize:vertical;min-height:74px}
+  .ltr{direction:ltr;text-align:left}
+  .field{margin-bottom:16px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.8;margin-top:6px}
+  .tones{display:flex;gap:10px;flex-wrap:wrap}
+  .tone{
+    flex:1;min-width:150px;text-align:center;padding:12px 8px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.16);background:rgba(4,9,24,.5);color:var(--muted);
+    font-weight:700;transition:.15s;user-select:none;font-family:inherit;font-size:15px;
+  }
+  .tone.active{border-color:var(--gold);color:var(--gold2);background:var(--gold-dim)}
+  .check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400;line-height:1.8}
+  .check input{width:20px;height:20px;margin-top:4px;accent-color:var(--gold);flex:none}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  button{font-family:inherit;font-size:17px;font-weight:800;border:none;border-radius:14px;padding:14px 26px;cursor:pointer;transition:.15s}
+  .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;flex:1;min-width:200px}
+  .btn-gold:hover{filter:brightness(1.07)}
+  .btn-ghost{background:transparent;color:var(--gold2);border:1px solid var(--border);font-size:15.5px}
+  .btn-ghost:hover{background:var(--gold-dim)}
+  #outputCard{display:none}
+  #appealText{
+    direction:ltr;text-align:left;line-height:1.8;font-size:16px;width:100%;
+    background:rgba(4,9,24,.72);border:1px dashed var(--border);border-radius:14px;padding:20px;
+    font-family:Georgia,"Times New Roman",serif;min-height:340px;resize:vertical;
+  }
+  .commit-group{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;background:rgba(4,9,24,.45)}
+  .commit-group .check{margin-bottom:9px}
+  .commit-group .check:last-child{margin-bottom:0}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:10px 2px 14px;flex-wrap:wrap;gap:8px}
+  #copied{color:var(--ok);font-weight:700;opacity:0;transition:.2s}
+  .steps{line-height:2.05;color:var(--muted);font-size:15px;margin:0;padding-inline-start:22px}
+  .steps b{color:var(--text)}
+  .steps code{direction:ltr;unicode-bidi:embed;color:var(--gold2);font-family:Consolas,monospace;font-size:13.5px}
+  a.official{
+    display:inline-block;margin-top:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#241a02;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:14px;font-size:16px;
+  }
+  a.official:hover{filter:brightness(1.07)}
+  .route-note{color:var(--muted);font-size:13.5px;line-height:1.85;margin-top:10px}
+  .warn{
+    border:1px solid rgba(255,122,122,.45);background:rgba(255,122,122,.08);border-radius:14px;
+    padding:15px 17px;color:#ffd9d9;line-height:1.95;font-size:14.5px;
+  }
+  .warn b{color:#fff}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.duo{grid-template-columns:1fr}}
+  .duo h3{margin:0 0 10px;font-size:16.5px}
+  .duo ul{margin:0;padding-inline-start:20px;line-height:2;color:var(--muted);font-size:14.5px}
+  .do h3{color:var(--ok)} .dont h3{color:var(--bad)}
+  footer{text-align:center;color:var(--muted);font-size:14px;margin-top:30px;line-height:1.95}
+  footer .brand{color:var(--gold2);font-weight:800}
+  footer a{color:var(--gold2)}
+  .footer-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+  .back-home{display:inline-block;margin-bottom:14px;color:var(--gold2);text-decoration:none;font-weight:700;border:1px solid var(--border);border-radius:99px;padding:7px 16px;background:rgba(4,9,24,.45)}
+  .back-home:hover{filter:brightness(1.15)}
+
+  /* ===== Halo Experience Layer ===== */
+  body{overflow-x:hidden}
+  .orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.5;will-change:transform}
+  .orb1{width:420px;height:420px;background:rgba(232,182,76,.20);top:-140px;inset-inline-start:-120px;animation:drift 14s ease-in-out infinite alternate}
+  .orb2{width:460px;height:460px;background:rgba(46,90,200,.26);bottom:-180px;inset-inline-end:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,36px) scale(1.12)}}
+  .wrap{position:relative;z-index:1}
+  .ring{position:relative}
+  .ring::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px dashed rgba(232,182,76,.45);animation:spin 16s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .card{transition:transform .35s ease,box-shadow .35s ease}
+  .reveal{opacity:0;transform:translateY(26px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .journey{margin:0 0 20px;padding:18px 20px 14px}
+  .journey-track{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:14px}
+  .journey-fill{height:100%;width:12%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 16px rgba(232,182,76,.7);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .journey-steps{display:flex;justify-content:space-between;gap:6px}
+  .jstep{flex:1;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;transition:.3s}
+  .jstep .dot{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(4,9,24,.7);color:var(--muted);font-size:15px;transition:.35s}
+  .jstep.on{color:var(--gold2)}
+  .jstep.on .dot{border-color:var(--gold);color:#241a02;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 18px rgba(232,182,76,.55);transform:scale(1.1)}
+  .type{position:relative;overflow:hidden}
+  .type::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(246,212,126,.16) 50%,transparent 70%);transform:translateX(120%);transition:transform .7s ease;pointer-events:none}
+  .type:hover::before,.type.active::before{transform:translateX(-120%)}
+  .type:hover{transform:translateY(-3px)}
+  .type .ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;margin-bottom:10px;background:var(--gold-dim);border:1px solid var(--border);color:var(--gold2)}
+  .type .ico svg{width:23px;height:23px}
+  .type.active .ico{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02}
+  .strength{margin:4px 0 18px;padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:rgba(4,9,24,.55)}
+  .strength-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .strength-head b{font-size:15.5px}
+  #strengthLabel{font-weight:800;color:var(--gold2);font-size:15px}
+  .meter{height:12px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  #strengthFill{height:100%;width:10%;border-radius:99px;background:linear-gradient(90deg,#c98a2d,var(--gold),#7be3a8);background-size:200% 100%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  #strengthTips{margin:10px 0 0;padding-inline-start:18px;color:var(--muted);font-size:13px;line-height:1.9}
+  .live{margin:0 0 18px;border:1px dashed var(--border);border-radius:16px;padding:16px 18px;background:rgba(4,9,24,.45)}
+  .live-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;color:var(--gold2);margin-bottom:10px}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(87,211,141,.6);animation:livepulse 1.8s infinite}
+  @keyframes livepulse{70%{box-shadow:0 0 0 9px rgba(87,211,141,0)}100%{box-shadow:0 0 0 0 rgba(87,211,141,0)}}
+  #livePreview{direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.75;font-size:14.5px;color:#dfe6f7;font-family:Georgia,"Times New Roman",serif;max-height:300px;overflow:auto}
+  #appealText.typing{border-color:var(--gold)}
+  .spark{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--gold2);pointer-events:none;z-index:3;box-shadow:0 0 10px rgba(246,212,126,.9);animation:sparkfly 1s ease-out forwards}
+  @keyframes sparkfly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  #outputCard{position:relative;overflow:hidden}
+  button:active{transform:scale(.98)}
+  #copyBtn.done{background:linear-gradient(180deg,#8ff0b3,#57d38d);color:#06280f}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+  /* ===== Multi-platform appeals additions ===== */
+  .platforms{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .plat{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+    padding:16px 8px;border-radius:16px;cursor:pointer;text-decoration:none;
+    border:1px solid rgba(255,255,255,.15);background:rgba(4,9,24,.55);color:var(--text);
+    font-family:inherit;font-size:16px;font-weight:800;transition:.15s;
+  }
+  .plat .pico{font-size:26px;line-height:1}
+  .plat .psub{font-size:12.5px;color:var(--muted);font-weight:500}
+  .plat:hover{border-color:var(--gold)}
+  .plat.active{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 3px rgba(232,182,76,.16);color:var(--gold2)}
+  @media(max-width:640px){
+    body{padding:22px 12px 40px}
+    .card{padding:18px 15px}
+    .platforms{grid-template-columns:1fr 1fr;gap:10px}
+    .plat{padding:12px 6px;font-size:15px}
+    .plat .psub{font-size:11.5px}
+    h1{font-size:28px}
+  }
+  .types{grid-template-columns:1fr 1fr}
+  .type .tag{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--border);color:var(--gold2)}
+  .type .tag.none{border-color:rgba(255,122,122,.5);color:#ffb3b3}
+  .langs{display:flex;gap:10px;flex-wrap:wrap}
+  .lang{
+    flex:1;min-width:130px;text-align:center;padding:11px 8px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.16);background:rgba(4,9,24,.5);color:var(--muted);
+    font-weight:700;font-family:inherit;font-size:15px;
+  }
+  .lang.active{border-color:var(--gold);color:var(--gold2);background:var(--gold-dim)}
+  .info{
+    border:1px solid rgba(104,213,232,.4);background:rgba(104,213,232,.08);border-radius:14px;
+    padding:13px 16px;color:#d6f3fa;line-height:1.9;font-size:14.5px;margin:0 0 16px;
+  }
+  .info b{color:#fff}
+  .noappeal{
+    border:1px solid rgba(255,122,122,.45);background:rgba(255,122,122,.08);border-radius:14px;
+    padding:15px 17px;color:#ffd9d9;line-height:1.95;font-size:15px;
+  }
+  .noappeal b{color:#fff}
+  #appealText.rtl{direction:rtl;text-align:right;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .links a.official{margin-top:0}
+  .links a.official.alt{background:transparent;color:var(--gold2);border:1px solid var(--border)}
+  .src{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.8}
+  .err{color:var(--bad);font-weight:700;font-size:14px;margin-top:8px;display:none}
+  .err.show{display:block}
+  [hidden]{display:none!important}
+  @media(max-width:640px){
+    body{padding:22px 12px 40px}
+    .card{padding:18px 15px}
+    .types{grid-template-columns:1fr}
+    .btn-gold{min-width:0}
+    .actions button{flex:1 1 auto}
+    h1{font-size:28px}
+  }
+  img,svg{max-width:100%}
+</style>
+</head>
+<body>
+<div class="orb orb1" aria-hidden="true"></div><div class="orb orb2" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <a class="back-home" href="index.html">→ عودة إلى Halo «خارج المألوف»</a>
+    <div class="ring" aria-hidden="true"></div>
+    <h1>مولّد <span class="gold">الالتماسات</span></h1>
+    <p class="sub">اختر المنصة ونوع المشكلة، وأدخل بياناتك، وولّد نص التماس جاهزًا للنسخ مع خطوات التقديم الرسمية.</p>
+    <div class="badges">
+      <span class="badge">مجاني بالكامل</span>
+      <span class="badge">بدون تسجيل دخول</span>
+      <span class="badge">لا نطلب كلمة مرورك أبدًا</span>
+      <span class="badge">يعمل داخل متصفحك فقط</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="اختيار المنصة">
+    <h2><span class="num">1</span>اختر المنصة</h2>
+    <div class="platforms" id="platforms" role="tablist" aria-label="المنصة">
+      <button type="button" class="plat" data-plat="x" role="tab" aria-selected="false"><span class="pico" aria-hidden="true">𝕏</span>X<span class="psub">تويتر سابقًا</span></button>
+      <button type="button" class="plat active" data-plat="tiktok" role="tab" aria-selected="true"><span class="pico" aria-hidden="true">🎵</span>تيك توك<span class="psub">TikTok</span></button>
+      <button type="button" class="plat" data-plat="facebook" role="tab" aria-selected="false"><span class="pico" aria-hidden="true">📘</span>فيسبوك<span class="psub">Facebook</span></button>
+      <button type="button" class="plat" data-plat="spotlight" role="tab" aria-selected="false"><span class="pico" aria-hidden="true">🔦</span>منصة الأضواء<span class="psub">سناب شات Spotlight</span></button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="نوع المشكلة">
+    <h2><span class="num">2</span>ما نوع مشكلتك في <span id="platName">تيك توك</span>؟</h2>
+    <div class="types" id="types" role="radiogroup" aria-label="نوع المشكلة"></div>
+  </section>
+
+  <section class="card" id="noAppealCard" aria-label="لا يوجد مسار اعتراض" hidden>
+    <h2>لا يوجد مسار اعتراض رسمي لهذه الحالة</h2>
+    <div class="noappeal" id="noAppealText"></div>
+    <div class="links" id="noAppealLinks"></div>
+  </section>
+
+  <section class="card" id="formCard" aria-label="بيانات الالتماس">
+    <h2><span class="num">3</span>وقائعك كما هي</h2>
+    <p class="hint" style="margin:-6px 0 14px">النص يذكر فقط ما تختاره أو تكتبه هنا. اترك أي خانة فارغة إذا لم تكن متأكدًا منها، ولن يضيف المولّد أي ادعاء من عنده.</p>
+
+    <div class="field">
+      <label>لغة الالتماس</label>
+      <div class="langs" id="langs" role="radiogroup" aria-label="لغة الالتماس">
+        <button type="button" class="lang active" data-lang="ar" role="radio" aria-checked="true">العربية</button>
+        <button type="button" class="lang" data-lang="en" role="radio" aria-checked="false">English</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="account" id="accountLabel">اسم المستخدم أو الحساب <span class="opt">(اختياري)</span></label>
+        <input id="account" class="ltr" type="text" maxlength="80" autocomplete="off" placeholder="@username">
+      </div>
+      <div class="field">
+        <label for="actionDate">تاريخ القرار أو الإشعار <span class="opt">(اختياري)</span></label>
+        <input id="actionDate" type="date">
+      </div>
+    </div>
+
+    <div class="field" id="contentField">
+      <label for="contentDesc" id="contentLabel">وصف المحتوى المعني <span class="opt">(اختياري — يُدرج كما تكتبه)</span></label>
+      <input id="contentDesc" type="text" maxlength="200" autocomplete="off" placeholder="مثال: فيديو نشرته يوم 20 ديسمبر بعنوان ...">
+    </div>
+
+    <div class="field" id="appealIdField" hidden>
+      <label for="appealId">معرّف الاعتراض Appeal ID <span class="opt">(اختياري — يُدرج كما هو)</span></label>
+      <input id="appealId" class="ltr" type="text" maxlength="60" autocomplete="off">
+      <p class="hint">نموذج سناب شات لاعتراض المحتوى فيه خانة Appeal ID. اكتبه هنا فقط إذا وصلك.</p>
+    </div>
+
+    <div class="field">
+      <label for="reason">السبب كما ظهر لك في الإشعار <span class="opt">(اختياري — يُدرج كما تكتبه)</span></label>
+      <textarea id="reason" maxlength="300" placeholder="انسخ السبب من الإشعار إن وجد"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="position">موقفك من القرار</label>
+      <select id="position">
+        <option value="review">أطلب مراجعة القرار</option>
+        <option value="mistake">أعتقد أن القرار صدر بالخطأ</option>
+        <option value="explain">لم أفهم سبب القرار وأطلب توضيحه</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>ما الذي فعلته فعلًا؟ <span class="opt">(اختر فقط ما قمت به حقًا)</span></label>
+      <div class="commit-group" id="actionsGroup"></div>
+    </div>
+
+    <div class="field">
+      <label for="note">وقائع إضافية <span class="opt">(اختياري — تُضاف كما كتبتها)</span></label>
+      <textarea id="note" maxlength="500" placeholder="اكتب وقائع قصيرة فقط. لا تكتب كلمة مرور أو رمز تحقق أبدًا."></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn-gold" id="generateBtn" type="button">ولّد الالتماس</button>
+    </div>
+  </section>
+
+  <section class="card" id="outputCard" aria-label="نص الالتماس">
+    <h2><span class="num">4</span>نص الالتماس</h2>
+    <div class="info" id="fieldNote"></div>
+    <p class="hint" style="margin:0 0 12px">راجعه وعدّل أي معلومة قبل استخدامه. زر «صياغة أخرى» يعطيك صياغة مختلفة بنفس الوقائع.</p>
+    <textarea id="appealText" aria-label="نص الالتماس — قابل للتعديل" spellcheck="false"></textarea>
+    <div class="meta">
+      <span id="charCount"></span>
+      <span id="copied" role="status" aria-live="polite"></span>
+    </div>
+    <div class="actions">
+      <button class="btn-gold" id="copyBtn" type="button">انسخ الالتماس</button>
+      <button class="btn-ghost" id="regenBtn" type="button">صياغة أخرى</button>
+      <button class="btn-ghost" id="downloadBtn" type="button">تنزيل كملف نصي</button>
+    </div>
+  </section>
+
+  <section class="card" id="stepsCard" aria-label="خطوات التقديم">
+    <h2><span class="num">5</span>خطوات التقديم الرسمية</h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="links" id="officialLinks"></div>
+    <p class="route-note" id="routeNote"></p>
+    <p class="src" id="srcNote"></p>
+  </section>
+
+  <section class="card" aria-label="تنبيهات الأمان">
+    <h2>تنبيهات أمان</h2>
+    <div class="warn">
+      <b>لا ترسل كلمة مرورك ولا رمز التحقق لأي شخص أو موقع.</b> صفحات المساعدة الرسمية لا تطلب منك الدفع مقابل مراجعة قرار.
+      <br>• تأكد من النطاق في شريط العنوان قبل إدخال أي بيانات: <b dir="ltr">tiktok.com</b> أو <b dir="ltr">facebook.com</b> أو <b dir="ltr">meta.com</b> أو <b dir="ltr">help.snapchat.com</b>.
+      <br>• لا تثق بمن يعرض فك الحظر أو استرجاع المحتوى مقابل مال.
+      <br>• لا تنشئ حسابًا جديدًا للالتفاف على حظر أو تقييد قائم؛ المنصات قد تحظر الحساب الجديد أيضًا بسبب ذلك.
+      <br>• قرار المراجعة بيد المنصة وحدها، ولا أحد يستطيع ضمان النتيجة.
+    </div>
+  </section>
+
+  <footer>
+    أداة مجانية من <span class="brand">خارج المألوف Halo</span>.<br>
+    هذه الأداة تساعدك على صياغة طلب المراجعة والتقديم في القناة الرسمية فقط، وقرار المراجعة بيد كل منصة وحدها، ولا أحد يستطيع ضمان النتيجة.
+    <nav class="footer-links" aria-label="روابط قانونية ودعم">
+      <a href="index.html">الصفحة الرئيسية</a>
+      <a href="terms.html">شروط الاستخدام</a>
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <a href="refund.html">الإلغاء والاسترداد</a>
+      <a href="https://x.com/holohx" target="_blank" rel="noopener">التواصل والدعم: <span dir="ltr">@holohx</span></a>
+    </nav>
+  </footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+
+  var TT_VIOL = "https://www.tiktok.com/support/faq_detail?id=7543604781940791864";
+  var TT_SAFETY = "https://support.tiktok.com/en/safety-hc/account-and-user-safety/account-safety";
+  var TT_ACCT_FYF = "https://www.tiktok.com/support/faq_detail?id=7543604783110969862";
+  var TT_ENFORCE = "https://www.tiktok.com/community-guidelines/enforcement";
+  var FB_SUSP = "https://www.facebook.com/help/103873106370583";
+  var FB_REMOVED = "https://www.facebook.com/help/2090856331203011";
+  var FB_STATUS = "https://www.facebook.com/help/1392616391875085";
+  var FB_PAGE = "https://www.facebook.com/help/348805468517220";
+  var FB_MONEY = "https://www.facebook.com/business/help/304874908436039";
+  var META_COMPLAINTS = "https://transparency.meta.com/enforcement/taking-action/complaints-handling-process";
+  var META_RESTRICT = "https://transparency.meta.com/enforcement/taking-action/restricting-accounts";
+  var SNAP_APPEAL = "https://help.snapchat.com/hc/en-us/articles/17988958753684-How-to-Submit-an-Appeal";
+  var SNAP_FORM = "https://help.snapchat.com/hc/requests/new?co=true&ticket_form_id=4415382039828";
+  var SNAP_LOCK = "https://help.snapchat.com/hc/en-us/articles/10215197231892";
+  var SNAP_VIEWS = "https://help.snapchat.com/hc/en-us/articles/7012323434132";
+  var SNAP_GUIDE = "https://help.snapchat.com/hc/en-us/articles/7012287256596-Spotlight-Guidelines";
+
+  var NO_TEXT_TT = "صفحات تيك توك الرسمية تقول: اضغط «Appeal» ثم «اتبع التعليمات المعروضة»، ولا تذكر إن كانت شاشة الاعتراض فيها خانة نص. استخدم هذا النص فقط إذا ظهرت لك خانة لكتابة سبب الاعتراض.";
+  var NO_TEXT_FB = "صفحات فيسبوك الرسمية تصف طلب المراجعة بزر داخل التطبيق («Request review» أو «Appeal») ولا تذكر خانة نص. استخدم هذا النص فقط إذا ظهرت لك خانة لكتابة التفاصيل، أو إذا طلب منك الدعم شرح الحالة.";
+  var TEXT_SNAP_FORM = "نموذج سناب شات الرسمي لاعتراض المحتوى فيه خانة «Description»، فهذا النص مخصص لها.";
+  var TEXT_SNAP_INFO = "سناب شات تقول إنك تُدخل أي معلومات إضافية تريد من فريقها مراجعتها عند تقديم هذا الاعتراض، فهذا النص مخصص لتلك الخانة.";
+  var NO_TEXT_SNAP_LOCK = "اعتراض قفل الحساب في سناب شات يتم داخل التطبيق فقط، وصفحاتها الرسمية لا تذكر خانة نص فيه. استخدم هذا النص فقط إذا ظهرت لك خانة لكتابة معلومات إضافية.";
+
+  var ACTIONS = {
+    rules: {ar:"راجعت القواعد ذات الصلة", en:"reviewed the relevant rules"},
+    content: {ar:"راجعت المحتوى المعني", en:"reviewed the content in question"},
+    removed: {ar:"حذفت المحتوى الذي قد يكون مخالفًا", en:"removed content that may have violated the rules"},
+    secured: {ar:"غيّرت كلمة المرور وأمّنت حسابي", en:"changed my password and secured my account"}
+  };
+
+  var PLATFORMS = {
+    tiktok: { name: "تيك توك", accountLabel: "اسم المستخدم في تيك توك", types: [
+      { id:"banned", title:"حظر الحساب", desc:"ظهر لك إشعار بأن حسابك محظور عند فتح التطبيق.",
+        subject:{en:"the ban on my TikTok account", ar:"حظر حسابي في تيك توك"}, content:false, actions:["rules","content","secured"],
+        fieldNote: NO_TEXT_TT,
+        steps:[
+          "سجّل الدخول إلى الحساب المحظور نفسه. تيك توك تقول إن الحساب المحظور يمكن تسجيل الدخول إليه لتقديم اعتراض وتنزيل بياناتك.",
+          "افتح الإشعار الذي يخبرك بأن حسابك محظور.",
+          "اضغط <b>Appeal</b>، ثم اتبع التعليمات المعروضة.",
+          "إذا حذفت الحساب أو المحتوى، فلن تتم استعادته حتى لو قُبل الاعتراض."
+        ],
+        links:[[TT_SAFETY,"صفحة تيك توك: التواصل بشأن الحسابات المحظورة"],[TT_VIOL,"مخالفات المحتوى والحظر في تيك توك"]],
+        note:"تيك توك لا تنشر في هذه الصفحات مهلة محددة لتقديم اعتراض الحظر العام، لذلك لا نذكر رقمًا. حالة الحظر بسبب العمر لها مسار ومدد مختلفة." },
+      { id:"removed", title:"إزالة منشور", desc:"وصلك إشعار بإزالة فيديو أو منشور لمخالفة إرشادات المجتمع.",
+        subject:{en:"the removal of my post on TikTok", ar:"إزالة منشوري في تيك توك"}, content:true, actions:["rules","content"],
+        fieldNote: NO_TEXT_TT,
+        steps:[
+          "من صندوق الوارد: افتح تطبيق تيك توك، واضغط <b>Inbox</b> في الأسفل، ثم اضغط إشعار إزالة المحتوى.",
+          "أو من المنشور نفسه: افتح المنشور المُزال، واضغط <b>Community Guidelines violation: See details</b>.",
+          "اضغط <b>Submit an appeal</b>، ثم اتبع التعليمات المعروضة.",
+          "لا تحذف المحتوى بعد تقديم الاعتراض: تيك توك تقول إنها قد لا تتمكن من إزالة المخالفة من سجلك إذا قُبل الاعتراض، ولن يُستعاد المحتوى إذا حذفته بعد تقديم الاعتراض."
+        ],
+        links:[[TT_SAFETY,"صفحة تيك توك: التواصل بشأن المنشورات المُزالة"],[TT_VIOL,"مخالفات المحتوى والحظر في تيك توك"]],
+        note:"" },
+      { id:"fyf", title:"منشور غير مؤهل لخلاصة «لك»", desc:"منشورك ظاهر، لكن تيك توك قررت أنه غير مؤهل للتوصية في For You.",
+        subject:{en:"the decision that my post is ineligible for the For You feed", ar:"قرار عدم أهلية منشوري لخلاصة «لك» في تيك توك"}, content:true, actions:["rules","content"],
+        fieldNote: NO_TEXT_TT,
+        steps:[
+          "فعّل التحليلات إذا لم تكن مفعّلة: <b>Profile</b>، ثم زر القائمة ☰، ثم <b>TikTok Studio</b>، ثم ابدأ التحليلات وفعّلها.",
+          "افتح المنشور غير المؤهل، واضغط <b>More insights</b> أو زر الخيارات ⋯ ثم <b>Analytics</b>.",
+          "اضغط إشعار المنشور غير المؤهل، وراجع السبب.",
+          "إذا لم توافق على القرار، اضغط <b>Appeal</b> في الأعلى."
+        ],
+        links:[[TT_VIOL,"مخالفات المحتوى والحظر في تيك توك"],[TT_ENFORCE,"إنفاذ إرشادات المجتمع: الإشعار والاعتراضات"]],
+        note:"إذا قُبل الاعتراض، يصبح المنشور مؤهلًا للتوصية في خلاصة «لك». هذا لا يعني أنه سيُوصى به فعلًا." },
+      { id:"account_fyf", title:"الحساب غير مؤهل للتوصية", desc:"وصلك إشعار أو ظهر في ملفك أن حسابك غير مؤهل للتوصية.",
+        subject:{en:"the decision that my TikTok account is ineligible for recommendation", ar:"قرار عدم أهلية حسابي في تيك توك للتوصية"}, content:false, actions:["rules","content","removed"],
+        fieldNote: NO_TEXT_TT,
+        steps:[
+          "من صندوق الوارد: اضغط <b>Inbox</b>، ثم إشعار أن حسابك غير مؤهل للتوصية، ثم <b>View more</b>.",
+          "أو من الملف الشخصي: اضغط <b>Profile</b>، ثم إشعار <b>Ineligible for recommendation</b> أسفل اسم المستخدم.",
+          "راجع الفيديوهات غير المؤهلة، ثم اضغط <b>Appeal</b> في الأعلى.",
+          "تيك توك تقول إنها قد تعيد الحساب تلقائيًا إلى الوضع السليم في أي وقت، وإلا يمكنك تقديم اعتراض."
+        ],
+        links:[[TT_ACCT_FYF,"صفحة تيك توك: لماذا لا يُوصى بحسابي؟"]],
+        note:"" }
+    ]},
+    facebook: { name: "فيسبوك", accountLabel: "اسم حسابك أو صفحتك في فيسبوك", types: [
+      { id:"suspended", title:"إيقاف الحساب أو تعطيله", desc:"ظهر لك عند تسجيل الدخول «We suspended your account» أو «We disabled your account».",
+        subject:{en:"the suspension of my Facebook account", ar:"إيقاف حسابي في فيسبوك"}, content:false, actions:["rules","content","secured"],
+        fieldNote: NO_TEXT_FB,
+        steps:[
+          "سجّل الدخول إلى فيسبوك بالحساب نفسه.",
+          "ستظهر لك مطالبة بتقديم اعتراض على الإيقاف. اتبع التعليمات التي تظهر على الشاشة.",
+          "صفحة المساعدة تقول إنه يمكنك الاعتراض على الإيقاف خلال <b>180 يومًا</b>، وتقول أيضًا إن المدة التي يمكن فيها الاعتراض تختلف حسب المنطقة. اعتمد ما يظهر لك في حسابك.",
+          "إذا لم تعترض خلال المدة أو لم ينجح اعتراضك، يصبح الحساب معطّلًا بشكل دائم."
+        ],
+        links:[[FB_SUSP,"صفحة فيسبوك: إذا أُوقف حسابك أو عُطّل"]],
+        note:"قد تعطّل فيسبوك الحساب دون إيقافه أولًا في المخالفات الشديدة. المعلومات عن إمكانية الاعتراض تظهر لك بعد تسجيل الدخول." },
+      { id:"removed", title:"إزالة محتوى", desc:"أزالت فيسبوك منشورًا أو صورة أو تعليقًا لك.",
+        subject:{en:"the removal of my content on Facebook", ar:"إزالة محتواي في فيسبوك"}, content:true, actions:["rules","content"],
+        fieldNote: NO_TEXT_FB,
+        steps:[
+          "على الكمبيوتر: اضغط صورتك الشخصية أعلى يمين فيسبوك، ثم اسمك.",
+          "اضغط <b>Options</b> ثم <b>Profile Status</b>.",
+          "افتح الرسالة التي وصلتك بشأن إزالة المحتوى.",
+          "إذا ظهر لك الخيار، اضغط <b>Request review</b>.",
+          "بعد المراجعة يصلك إشعار يوضح إن كان المحتوى عاد أو إن القرار بقي كما هو."
+        ],
+        links:[[FB_REMOVED,"صفحة فيسبوك: طلب مراجعة محتوى مُزال"],[FB_STATUS,"صفحة فيسبوك: حالة الملف الشخصي Profile Status"]],
+        note:"فيسبوك تقول إنها تعرض طلب المراجعة عادةً، لكن ليس لكل أنواع المحتوى، وقد لا تتمكن من مراجعة كل الطلبات في الفترات المزدحمة. إذا لم يظهر لك خيار طلب المراجعة، فلا يوجد مسار آخر موثق لهذه الحالة في هذه الصفحة." },
+      { id:"restriction", title:"تقييد الملف الشخصي أو ميزاته", desc:"فُقد وصولك إلى ميزات مثل النشر أو التعليق، أو ظهر تقييد في حالة الملف الشخصي.",
+        subject:{en:"the restriction placed on my Facebook profile", ar:"التقييد المفروض على ملفي الشخصي في فيسبوك"}, content:false, actions:["rules","content","removed"],
+        fieldNote: NO_TEXT_FB,
+        steps:[
+          "افتح <b>Profile Status</b>: صورتك الشخصية أعلى اليمين، ثم اسمك، ثم <b>Options</b>، ثم <b>Profile Status</b>.",
+          "راجع سجل المخالفات والتقييدات ومدة استمرارها.",
+          "إذا ظهر لك خيار طلب مراجعة، قدّم الطلب من هناك.",
+          "مركز الشفافية في Meta يقول إنه يمكنك غالبًا طلب مراجعة أخرى إذا قُيّد حسابك، وإنه يمكنك الإبلاغ داخل التطبيق إذا كنت ترى أن القرار خاطئ."
+        ],
+        links:[[FB_STATUS,"صفحة فيسبوك: حالة الملف الشخصي Profile Status"],[META_COMPLAINTS,"مركز شفافية Meta: التعامل مع الاعتراضات"],[META_RESTRICT,"مركز شفافية Meta: تقييد الحسابات"]],
+        note:"Meta تقول «غالبًا» يمكن طلب مراجعة، لذلك قد لا يظهر الخيار في كل تقييد." },
+      { id:"page", title:"إلغاء نشر صفحة أو تقييدها", desc:"أُلغيت صفحة تديرها أو فُرضت عليها قيود.",
+        subject:{en:"the action taken on my Facebook Page", ar:"الإجراء المتخذ بحق صفحتي في فيسبوك"}, content:false, actions:["rules","content","removed"],
+        fieldNote: NO_TEXT_FB,
+        steps:[
+          "إذا كنت ترى أن صفحتك أُلغيت أو قُيّدت بالخطأ، افتح الصفحة نفسها.",
+          "اضغط <b>Appeal</b> أعلى الصفحة لتقديم الاعتراض.",
+          "إذا كانت الصفحة مرتبطة بحساب إعلاني معطّل بسبب سياسات الإعلانات، فمسار الاعتراض مختلف: نموذج المساعدة للحساب الإعلاني المعطّل أو مدير الإعلانات."
+        ],
+        links:[[FB_PAGE,"صفحة فيسبوك: لماذا تُلغى الصفحات أو تُقيَّد"]],
+        note:"إذا تعطّلت الصفحة لأن آخر شخص لديه تحكم كامل لم يعد نشطًا، فالمسار المذكور هو نزاع مشرفي الصفحة، وليس اعتراض المحتوى." },
+      { id:"monetization", title:"فقدان ميزات تحقيق الدخل", desc:"فقدت صفحتك أو ملفك أو محتوى لك الوصول إلى تحقيق الدخل.",
+        subject:{en:"the loss of access to monetization features on Facebook", ar:"فقدان الوصول إلى ميزات تحقيق الدخل في فيسبوك"}, content:true, actions:["rules","content"],
+        fieldNote: NO_TEXT_FB,
+        steps:[
+          "على الجوال: اضغط إشعار مخالفة تحقيق الدخل، ثم في صفحة <b>Policy issues</b> اضغط <b>Request review</b> عند تنبيه تقييد تحقيق الدخل، ثم قدّم الاعتراض من صفحة الاعتراضات.",
+          "على الكمبيوتر للصفحات والمجموعات: افتح Meta Business Suite، ثم <b>Monetization</b>، ثم <b>Policy issues</b>، واختر الصفحة أو المجموعة، ثم <b>Request another review</b>.",
+          "لمحتوى واحد خالف سياسات تحقيق الدخل للمحتوى: يمكن تقديم الاعتراض عبر نموذج الاعتراض على سياسات تحقيق الدخل.",
+          "الملفات الشخصية في الوضع الاحترافي تتبع خطوات الجوال، لأن Meta Business Suite غير متاح لها حاليًا."
+        ],
+        links:[[FB_MONEY,"صفحة Meta: الاعتراض على فقدان ميزات تحقيق الدخل"]],
+        note:"الاعتراض متاح «قد يكون» بحسب فئة السياسة، كما تقول صفحة Meta." }
+    ]},
+    spotlight: { name: "منصة الأضواء", accountLabel: "اسم المستخدم في سناب شات", types: [
+      { id:"restricted", title:"تقييد ظهور محتوى في الأضواء", desc:"وصلك قرار بأن ظهور محتواك في الأضواء قُيّد لمخالفة إرشادات أهلية التوصية.",
+        subject:{en:"the restriction of my Spotlight content's visibility", ar:"تقييد ظهور محتواي في منصة الأضواء"}, content:true, appealId:true, actions:["rules","content"],
+        fieldNote: TEXT_SNAP_FORM,
+        steps:[
+          "هذا المسار لحالة محددة: عندما يُقيَّد ظهور المحتوى لمخالفة إرشادات سناب لأهلية التوصية.",
+          "افتح نموذج طلب اعتراض المحتوى الرسمي من الزر أدناه.",
+          "املأ اسم المستخدم، والبريد المرتبط بالحساب، ومعرّف الاعتراض Appeal ID إن كان لديك.",
+          "الصق النص في خانة <b>Description</b> ثم أرسل.",
+          "يمكنك تقديم الاعتراض خلال <b>ستة أشهر</b> تبدأ من يوم إبلاغك بالقرار. سناب ترسل نتيجة الاعتراض إلى بريدك."
+        ],
+        links:[[SNAP_FORM,"نموذج سناب شات الرسمي لاعتراض المحتوى"],[SNAP_APPEAL,"صفحة سناب شات: كيفية تقديم اعتراض"]],
+        note:"أثناء مراجعة الاعتراض يبقى الإجراء الأصلي ساريًا عادةً." },
+      { id:"deleted", title:"حذف محتوى من الأضواء (الاتحاد الأوروبي أو بريطانيا)", desc:"حُذف محتوى نشرته في الأضواء، وأنت مقيم في الاتحاد الأوروبي أو المملكة المتحدة.",
+        subject:{en:"the deletion of my Spotlight content", ar:"حذف محتواي في منصة الأضواء"}, content:true, actions:["rules","content"],
+        fieldNote: TEXT_SNAP_INFO,
+        steps:[
+          "سناب تذكر هذا الحق للمقيمين في الاتحاد الأوروبي أو المملكة المتحدة، وفي بعض الحالات فقط.",
+          "افتح تطبيق سناب شات واضغط <b>Settings</b>.",
+          "اضغط <b>Account Status</b>. الإجراءات التي يمكن الاعتراض عليها مكتوب عليها <b>Tap to Appeal</b>.",
+          "اضغط الإجراء الذي تريد الاعتراض عليه.",
+          "أدخل أي معلومات إضافية تريد من الفريق مراجعتها، ثم أرسل الاعتراض.",
+          "يمكنك متابعة حالة الاعتراض من صفحة Account Status."
+        ],
+        links:[[SNAP_APPEAL,"صفحة سناب شات: كيفية تقديم اعتراض"]],
+        note:"إذا لم يظهر إجراء محتواك مكتوبًا عليه «Tap to Appeal»، فهو غير متاح للاعتراض. خارج الاتحاد الأوروبي وبريطانيا لا تذكر صفحة سناب هذا المسار لحذف المحتوى." },
+      { id:"locked", title:"قفل حساب سناب شات", desc:"ظهر لك أن حسابك مقفل لمخالفة إرشادات المجتمع أو شروط الخدمة.",
+        subject:{en:"the lock on my Snapchat account", ar:"قفل حسابي في سناب شات"}, content:false, actions:["rules","content","secured"],
+        fieldNote: NO_TEXT_SNAP_LOCK,
+        steps:[
+          "افتح تطبيق سناب شات وحاول تسجيل الدخول.",
+          "إذا ظهر خيار <b>Appeal Decision</b> في الإشعار المنبثق، اضغطه وقدّم الاعتراض من داخل التطبيق.",
+          "إذا لم يظهر هذا الخيار، فقفل حسابك غير متاح للاعتراض.",
+          "إذا أُتيح لك درس واختبار لفتح الحساب، فلديك 30 يومًا من القفل لاجتياز الاختبار. بعدها يصبح القفل دائمًا ولا يمكن استعادة الحساب إلا باعتراض. وللاعتراض قبل ذلك، استخدم رابط الخيارات الإضافية في شاشة القفل بدل الدرس والاختبار.",
+          "الاعتراض داخل التطبيق هو الطريقة الوحيدة المعتمدة لاعتراض قفل الحساب. يمكنك التقديم خلال ستة أشهر من يوم إبلاغك بالقرار."
+        ],
+        links:[[SNAP_APPEAL,"صفحة سناب شات: كيفية تقديم اعتراض"],[SNAP_LOCK,"صفحة سناب شات: قفل الحساب لمخالفة الإرشادات"]],
+        note:"قفل الحساب يخص حساب سناب شات كاملًا، وليس منصة الأضواء وحدها." },
+      { id:"noviews", title:"فيديو لم يُوصَ به أو لم يحصل على مشاهدات", desc:"الفيديو منشور أو «Submitted»، لكنه لم ينتشر ولم يصلك قرار بتقييد ظهوره.",
+        noAppeal:true,
+        text:"<b>لا يوجد مسار اعتراض رسمي موثق لهذه الحالة.</b> سناب شات تقول إن ليس كل سناب يصل إلى منصة الأضواء، وتنصح بمراجعة إرشادات الأضواء والمحاولة مرة أخرى. الاعتراض الذي تذكره سناب خاص بالمحتوى الذي <b>قُيّد ظهوره بقرار</b> لمخالفة إرشادات أهلية التوصية، أو بالحساب المقفل. إذا لم يصلك قرار من هذا النوع، فلا تولّد اعتراضًا لهذه الحالة.",
+        links:[[SNAP_VIEWS,"صفحة سناب شات: لماذا لم أحصل على مشاهدات؟"],[SNAP_GUIDE,"إرشادات منصة الأضواء"],[SNAP_APPEAL,"صفحة سناب شات: كيفية تقديم اعتراض"]] }
+    ]}
+  };
+
+  var T = {
+    en: {
+      greet: ["Hello,","Hello TikTok Support,","Hello Facebook Support,","Hello Snapchat Support,"],
+      open: [
+        "I am writing to request a review of {subject}.",
+        "I would like to ask for a review of {subject}.",
+        "I am submitting this appeal regarding {subject}."
+      ],
+      account: "Account: {v}",
+      date: "Date of the decision or notice: {v}",
+      content: "Content concerned: {v}",
+      appealId: "Appeal ID: {v}",
+      reason: "The reason shown to me was: {v}",
+      pos: {
+        review: ["I respectfully ask that this decision be reviewed.","I kindly request a review of this decision."],
+        mistake: ["I believe this decision was made in error, and I ask that it be reviewed.","I believe this decision was a mistake, and I respectfully ask for it to be reviewed."],
+        explain: ["I have not understood the reason for this decision, and I ask that it be explained and reviewed.","The reason for this decision is not clear to me, and I ask that it be clarified and reviewed."]
+      },
+      actions: ["Since then, I have {a}.","I have {a}."],
+      close: ["Thank you for your time and consideration.","Thank you for reviewing my appeal."],
+      and: ", and "
+    },
+    ar: {
+      open: [
+        "أكتب لطلب مراجعة {subject}.",
+        "أرغب في طلب مراجعة {subject}.",
+        "أقدّم هذا الاعتراض بخصوص {subject}."
+      ],
+      account: "الحساب: {v}",
+      date: "تاريخ القرار أو الإشعار: {v}",
+      content: "المحتوى المعني: {v}",
+      appealId: "معرّف الاعتراض: {v}",
+      reason: "السبب الذي ظهر لي: {v}",
+      pos: {
+        review: ["أطلب بكل احترام مراجعة هذا القرار.","أرجو مراجعة هذا القرار."],
+        mistake: ["أعتقد أن هذا القرار صدر بالخطأ، وأطلب مراجعته.","أرى أن هذا القرار غير صحيح، وأطلب بكل احترام مراجعته."],
+        explain: ["لم أفهم سبب هذا القرار، وأطلب توضيحه ومراجعته.","سبب هذا القرار غير واضح لي، وأطلب توضيحه ومراجعته."]
+      },
+      actions: ["منذ ذلك الحين قمت بما يلي: {a}.","قمت بما يلي: {a}."],
+      close: ["شكرًا لوقتكم واهتمامكم.","شكرًا لمراجعة اعتراضي."],
+      greet: ["مرحبًا،"],
+      and: "، و"
+    }
+  };
+
+  var plat = "tiktok", typeId = "banned", lang = "ar", variant = 0, generated = false;
+
+  function currentType(){
+    var list = PLATFORMS[plat].types;
+    for (var i=0;i<list.length;i++) if (list[i].id === typeId) return list[i];
+    return list[0];
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function clean(v){ return String(v || "").replace(/\s+/g, " ").trim(); }
+  // عزل اتجاه القيم التي يدخلها المستخدم حتى لا ينقلب @ أو الأرقام داخل النص العربي
+  function iso(v){ return lang === "ar" && v ? "\u2068" + v + "\u2069" : v; }
+
+  function formatDate(v, l){
+    if (!v) return "";
+    var p = v.split("-");
+    if (p.length !== 3) return v;
+    if (l === "ar") return p[2] + "/" + p[1] + "/" + p[0];
+    var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    return months[parseInt(p[1],10)-1] + " " + parseInt(p[2],10) + ", " + p[0];
+  }
+
+  function joinList(arr, l){
+    if (arr.length <= 1) return arr.join("");
+    var sep = l === "ar" ? "، و" : ", and ";
+    var mid = l === "ar" ? "، " : ", ";
+    if (arr.length === 2) sep = l === "ar" ? " و" : " and ";
+    return arr.slice(0,-1).join(mid) + sep + arr[arr.length-1];
+  }
+
+  function build(v){
+    var t = currentType();
+    var L = T[lang];
+    var k = v % 3;
+    var lines = [];
+    var greet = lang === "en"
+      ? ({tiktok:"Hello TikTok Support,", facebook:"Hello Facebook Support,", spotlight:"Hello Snapchat Support,"})[plat]
+      : "مرحبًا،";
+    if (v % 2 === 1 && lang === "en") greet = "Hello,";
+    lines.push(greet);
+    lines.push("");
+    lines.push(L.open[k].replace("{subject}", t.subject[lang]));
+    var facts = [];
+    var acc = clean($("account").value);
+    if (acc) facts.push(L.account.replace("{v}", iso(acc)));
+    var d = formatDate($("actionDate").value, lang);
+    if (d) facts.push(L.date.replace("{v}", iso(d)));
+    var cd = clean($("contentDesc").value);
+    if (t.content && cd) facts.push(L.content.replace("{v}", iso(cd)));
+    var aid = clean($("appealId").value);
+    if (t.appealId && aid) facts.push(L.appealId.replace("{v}", iso(aid)));
+    var rs = clean($("reason").value);
+    if (rs) facts.push(L.reason.replace("{v}", iso(rs)));
+    if (facts.length){ lines.push(""); lines = lines.concat(facts); }
+    var note = $("note").value.trim();
+    if (note){ lines.push(""); lines.push(lang === "ar" ? note.split("\n").map(function(x){ return x.trim() ? "\u2068" + x.trim() + "\u2069" : ""; }).join("\n") : note); }
+    var acts = [];
+    var boxes = document.querySelectorAll("#actionsGroup input:checked");
+    for (var i=0;i<boxes.length;i++) acts.push(ACTIONS[boxes[i].value][lang]);
+    if (acts.length){ lines.push(""); lines.push(L.actions[v % 2].replace("{a}", joinList(acts, lang))); }
+    lines.push("");
+    lines.push(L.pos[$("position").value][v % 2]);
+    lines.push("");
+    lines.push(L.close[v % 2]);
+    return lines.join("\n");
+  }
+
+  function renderTypes(){
+    var list = PLATFORMS[plat].types;
+    var found = false;
+    for (var i=0;i<list.length;i++) if (list[i].id === typeId) found = true;
+    if (!found) typeId = list[0].id;
+    var html = "";
+    list.forEach(function(t){
+      var active = t.id === typeId;
+      html += '<button type="button" class="type' + (active ? ' active' : '') + '" data-type="' + t.id + '" role="radio" aria-checked="' + active + '">' +
+        '<span class="t">' + esc(t.title) + '</span><span class="d">' + esc(t.desc) + '</span>' +
+        (t.noAppeal ? '<span class="tag none">لا يوجد اعتراض رسمي</span>' : '<span class="tag">له مسار مراجعة</span>') +
+        '</button>';
+    });
+    $("types").innerHTML = html;
+    $("platName").textContent = PLATFORMS[plat].name;
+  }
+
+  function linkHtml(links){
+    return links.map(function(l, i){
+      return '<a class="official' + (i ? ' alt' : '') + '" href="' + esc(l[0]) + '" target="_blank" rel="noopener">' + esc(l[1]) + '</a>';
+    }).join("");
+  }
+
+  function renderType(){
+    var t = currentType();
+    var none = !!t.noAppeal;
+    $("noAppealCard").hidden = !none;
+    $("formCard").hidden = none;
+    $("stepsCard").hidden = none;
+    if (none){
+      $("outputCard").style.display = "none";
+      $("noAppealText").innerHTML = t.text;
+      $("noAppealLinks").innerHTML = linkHtml(t.links);
+      return;
+    }
+    $("accountLabel").childNodes[0].nodeValue = PLATFORMS[plat].accountLabel + " ";
+    $("contentField").hidden = !t.content;
+    $("appealIdField").hidden = !t.appealId;
+    var ah = "";
+    t.actions.forEach(function(a){
+      ah += '<label class="check"><input type="checkbox" value="' + a + '"><span>' + esc(ACTIONS[a].ar) + '</span></label>';
+    });
+    $("actionsGroup").innerHTML = ah;
+    $("steps").innerHTML = t.steps.map(function(s){ return "<li>" + s + "</li>"; }).join("");
+    $("officialLinks").innerHTML = linkHtml(t.links);
+    $("routeNote").textContent = t.note || "";
+    $("srcNote").textContent = "الخطوات مأخوذة من صفحات المساعدة الرسمية المرتبطة أعلاه، كما كانت منشورة في 28 ديسمبر 2026. قد تختلف الشاشات قليلًا حسب التطبيق أو البلد.";
+    $("fieldNote").textContent = t.fieldNote;
+    if (generated) showOutput();
+  }
+
+  function applyDir(){
+    var ta = $("appealText");
+    if (lang === "ar") ta.classList.add("rtl"); else ta.classList.remove("rtl");
+  }
+
+  function updateCount(){
+    var v = $("appealText").value;
+    $("charCount").textContent = v.length + " حرفًا";
+  }
+
+  function showOutput(){
+    $("appealText").value = build(variant);
+    applyDir();
+    updateCount();
+    $("outputCard").style.display = "block";
+  }
+
+  function setPlatform(p, updateHash){
+    if (p === "x") { location.replace("appeal.html"); return; }
+    if (!PLATFORMS[p]) p = "tiktok";
+    plat = p;
+    var btns = document.querySelectorAll(".plat");
+    for (var i=0;i<btns.length;i++){
+      var on = btns[i].getAttribute("data-plat") === p;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    generated = false;
+    $("outputCard").style.display = "none";
+    variant = 0;
+    renderTypes();
+    renderType();
+    if (updateHash && location.hash.replace("#","") !== p) history.replaceState(null, "", "#" + p);
+  }
+
+  function fromHash(){
+    var h = (location.hash || "").replace("#","").toLowerCase();
+    if (h === "x") { location.replace("appeal.html"); return; }
+    setPlatform(PLATFORMS[h] ? h : "tiktok", false);
+  }
+
+  $("platforms").addEventListener("click", function(e){
+    var b = e.target.closest(".plat");
+    if (b) setPlatform(b.getAttribute("data-plat"), true);
+  });
+  $("types").addEventListener("click", function(e){
+    var b = e.target.closest(".type");
+    if (!b) return;
+    typeId = b.getAttribute("data-type");
+    generated = false;
+    $("outputCard").style.display = "none";
+    variant = 0;
+    renderTypes();
+    renderType();
+  });
+  $("langs").addEventListener("click", function(e){
+    var b = e.target.closest(".lang");
+    if (!b) return;
+    lang = b.getAttribute("data-lang");
+    var ls = document.querySelectorAll(".lang");
+    for (var i=0;i<ls.length;i++){
+      var on = ls[i] === b;
+      ls[i].classList.toggle("active", on);
+      ls[i].setAttribute("aria-checked", on ? "true" : "false");
+    }
+    if (generated) showOutput();
+  });
+  $("generateBtn").addEventListener("click", function(){
+    variant = 0;
+    generated = true;
+    showOutput();
+    $("outputCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  $("regenBtn").addEventListener("click", function(){
+    variant++;
+    generated = true;
+    showOutput();
+  });
+  $("appealText").addEventListener("input", updateCount);
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = $("appealText").value;
+    var btn = $("copyBtn");
+    function done(){
+      var old = "انسخ الالتماس";
+      btn.textContent = "تم النسخ ✓";
+      btn.classList.add("done");
+      $("copied").textContent = "تم النسخ ✓";
+      $("copied").style.opacity = "1";
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); $("copied").style.opacity = "0"; }, 2400);
+    }
+    function fallback(){
+      var ta = $("appealText");
+      ta.focus(); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  $("downloadBtn").addEventListener("click", function(){
+    var blob = new Blob([$("appealText").value], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = plat + "-" + typeId + "-appeal-" + lang + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  window.addEventListener("hashchange", fromHash);
+  $("outputCard").style.display = "none";
+  fromHash();
+})();
+</script>
+</body>
+</html>
